@@ -1,17 +1,25 @@
 import OpenAI from "openai";
 import {
+  deleteWebsiteUser,
   getAuditLogs,
   getContentItems,
   getSiteControls,
+  getUserByEmail,
+  getUserById,
+  getUsers,
+  getWebsiteUserByEmail,
+  getWebsiteUserById,
   getWebsiteUsers,
   logAudit,
   saveSiteControls,
+  updateUser,
   updateWebsiteUser,
 } from "./db.js";
 import {
   getBulkResizerJobs,
   getBulkResizerSettings,
   getBulkResizerStats,
+  purgeBulkResizerStorage,
   reconcileStaleBulkResizerJobsAndArchives,
 } from "./bulk-resizer-store.js";
 import { getAiAgentConfig } from "./ai-error-agent.js";
@@ -99,6 +107,60 @@ const tools = [
   },
   {
     type: "function",
+    name: "delete_website_user",
+    description: "Remove/delete a website user by userId or email.",
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        userId: { type: "string" },
+        email: { type: "string" },
+      },
+    },
+  },
+  {
+    type: "function",
+    name: "list_admin_users",
+    description: "List admin/staff users and their roles and status.",
+    parameters: { type: "object", additionalProperties: false, properties: {} },
+  },
+  {
+    type: "function",
+    name: "update_user_access_permission",
+    description: "Change access role, status, or permissions for an admin user (super_admin only) or website user.",
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        targetType: { type: "string", enum: ["admin", "website"] },
+        userId: { type: "string" },
+        email: { type: "string" },
+        role: { type: "string" },
+        status: { type: "string" },
+        permissions: { type: "array", items: { type: "string" } },
+      },
+      required: ["targetType"],
+    },
+  },
+  {
+    type: "function",
+    name: "maintain_website",
+    description: "Perform website maintenance: enable/disable maintenance mode, reconcile stale jobs, or purge bulk resizer storage.",
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        action: {
+          type: "string",
+          enum: ["enable_maintenance", "disable_maintenance", "reconcile_jobs", "purge_storage"],
+        },
+        message: { type: "string" },
+      },
+      required: ["action"],
+    },
+  },
+  {
+    type: "function",
     name: "get_recent_audit_logs",
     description: "Fetch the most recent admin and system audit logs.",
     parameters: {
@@ -171,6 +233,103 @@ async function executeManagerTool(name, args = {}, adminUser = {}) {
     const result = await reconcileStaleBulkResizerJobsAndArchives();
     await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "ai_reconcile_bulk_resizer", null, result || {});
     return { ok: true, result };
+  }
+
+  if (name === "delete_website_user") {
+    const target = args.userId
+      ? await getWebsiteUserById(args.userId)
+      : args.email
+        ? await getWebsiteUserByEmail(args.email)
+        : null;
+    if (!target) return { ok: false, error: "Website user not found." };
+    await deleteWebsiteUser(target.id);
+    await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "WEBSITE_USER_DELETED", target.id, {
+      target_email: target.email,
+      via: "ai_website_manager",
+    });
+    return { ok: true, deletedUserId: target.id, email: target.email };
+  }
+
+  if (name === "list_admin_users") {
+    const admins = await getUsers();
+    return {
+      count: Array.isArray(admins) ? admins.length : 0,
+      users: (Array.isArray(admins) ? admins : []).map((u) => ({
+        id: u.id,
+        email: u.email,
+        role: u.role,
+        status: u.status,
+        permissions: u.permissions || [],
+      })),
+    };
+  }
+
+  if (name === "update_user_access_permission") {
+    if (args.targetType === "admin") {
+      if (adminUser.role !== "super_admin") {
+        return { ok: false, error: "Only super_admin can change admin user roles or permissions." };
+      }
+      const target = args.userId
+        ? await getUserById(args.userId)
+        : args.email
+          ? await getUserByEmail(args.email)
+          : null;
+      if (!target) return { ok: false, error: "Admin user not found." };
+      const patch = {};
+      if (args.role) patch.role = args.role;
+      if (args.status) patch.status = args.status;
+      if (Array.isArray(args.permissions)) patch.permissions = args.permissions;
+      const updated = await updateUser(target.id, patch);
+      await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "AI_ACCESS_PERMISSION_UPDATED", target.id, {
+        target_email: target.email,
+        patch,
+      });
+      return { ok: Boolean(updated), targetType: "admin", userId: target.id, email: target.email, patch };
+    }
+
+    const target = args.userId
+      ? await getWebsiteUserById(args.userId)
+      : args.email
+        ? await getWebsiteUserByEmail(args.email)
+        : null;
+    if (!target) return { ok: false, error: "Website user not found." };
+    const patch = {};
+    if (args.status) patch.status = args.status;
+    if (args.role) patch.role = args.role;
+    if (Array.isArray(args.permissions)) patch.permissions = args.permissions;
+    const updated = await updateWebsiteUser(target.id, patch);
+    await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "AI_WEBSITE_USER_PERMISSION_UPDATED", target.id, {
+      target_email: target.email,
+      patch,
+    });
+    return { ok: Boolean(updated), targetType: "website", userId: target.id, email: target.email, patch };
+  }
+
+  if (name === "maintain_website") {
+    if (args.action === "enable_maintenance" || args.action === "disable_maintenance") {
+      const current = await getSiteControls();
+      const maintenanceMode = args.action === "enable_maintenance";
+      const updated = {
+        ...(current || {}),
+        maintenanceMode,
+        ...(args.message ? { maintenanceMessage: args.message } : {}),
+      };
+      await saveSiteControls(updated);
+      await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "AI_MAINTENANCE_MODE_TOGGLED", null, {
+        maintenanceMode,
+      });
+      return { ok: true, maintenanceMode, siteControls: updated };
+    }
+    if (args.action === "reconcile_jobs") {
+      const result = await reconcileStaleBulkResizerJobsAndArchives();
+      await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "AI_RECONCILE_JOBS", null, result || {});
+      return { ok: true, result };
+    }
+    if (args.action === "purge_storage") {
+      const result = await purgeBulkResizerStorage();
+      await logAudit(adminUser.id || "ai-agent", adminUser.email || "admin", "AI_PURGE_STORAGE", null, result || {});
+      return { ok: true, result };
+    }
   }
 
   if (name === "get_recent_audit_logs") {
