@@ -1,13 +1,24 @@
 import { Router } from "express";
-import { getAdminEscalations, solveBulkResizerError } from "../services/ai-error-agent.js";
+import { requireAuth } from "../middleware/auth.js";
+import {
+  clearAiActivityLog,
+  getAdminEscalations,
+  getAiActivityLog,
+  getAiAgentConfig,
+  solveBulkResizerError,
+  updateAiAgentConfig,
+} from "../services/ai-error-agent.js";
 
 const router = Router();
 
 router.get("/ai-agent/health", (_req, res) => {
+  const cfg = getAiAgentConfig();
   res.json({
     ok: true,
-    aiEnabled: Boolean(process.env.OPENAI_API_KEY),
-    model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+    aiEnabled: Boolean(process.env.OPENAI_API_KEY) && cfg.enabled,
+    enabled: cfg.enabled,
+    autoRetry: cfg.autoRetry,
+    model: cfg.model,
   });
 });
 
@@ -34,6 +45,26 @@ router.post("/ai-agent/solve-error", async (req, res, next) => {
 
 router.get("/ai-agent/escalations", (_req, res) => {
   res.json({ ok: true, escalations: getAdminEscalations() });
+});
+
+router.get("/admin/ai-agent/status", requireAuth, (_req, res) => {
+  res.json({
+    ok: true,
+    aiKeyConfigured: Boolean(process.env.OPENAI_API_KEY),
+    config: getAiAgentConfig(),
+    activity: getAiActivityLog(),
+    escalations: getAdminEscalations(),
+  });
+});
+
+router.post("/admin/ai-agent/config", requireAuth, (req, res) => {
+  const updated = updateAiAgentConfig(req.body || {});
+  res.json({ ok: true, config: updated });
+});
+
+router.post("/admin/ai-agent/clear", requireAuth, (_req, res) => {
+  clearAiActivityLog();
+  res.json({ ok: true });
 });
 
 export default router;

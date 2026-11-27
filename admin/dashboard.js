@@ -2851,3 +2851,85 @@ document.addEventListener("keydown", (e) => {
 setTimeout(loadNotifications, 1000);
 initDashboardAuth();
 
+// ============================================================================
+// AI SELF-HEALING CONTROL CENTER
+// ============================================================================
+async function loadAiAgentStatus() {
+  const listEl = document.getElementById("aiActivityList");
+  const badgeEl = document.getElementById("aiControlStatusBadge");
+  const enabledToggle = document.getElementById("aiGuardEnabledToggle");
+  const retryToggle = document.getElementById("aiAutoRetryToggle");
+  const modelSelect = document.getElementById("aiModelSelect");
+  if (!listEl) return;
+
+  try {
+    const res = await authFetch(withCacheBuster(`${API_BASE}/admin/ai-agent/status`));
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (enabledToggle) enabledToggle.checked = Boolean(data.config?.enabled);
+    if (retryToggle) retryToggle.checked = Boolean(data.config?.autoRetry);
+    if (modelSelect && data.config?.model) modelSelect.value = data.config.model;
+
+    if (badgeEl) {
+      const active = Boolean(data.config?.enabled);
+      badgeEl.textContent = active
+        ? (data.aiKeyConfigured ? "Active • OpenAI Ready" : "Active • Fallback Mode")
+        : "Paused";
+    }
+
+    const items = Array.isArray(data.activity) ? data.activity : [];
+    if (items.length === 0) {
+      listEl.innerHTML = `<p class="text-outline">No errors diagnosed yet. Use "Test AI Self-Healing" above or run a batch on /bulk-resizer.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = items
+      .map((item) => {
+        const badgeClass = item.recoverable ? "text-emerald-300 bg-emerald-500/15 border-emerald-500/30" : "text-red-300 bg-red-500/15 border-red-500/30";
+        return `
+          <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded border text-[10px] mr-2 ${badgeClass}">${item.category}</span>
+              <span class="text-on-surface">${item.message}</span>
+            </div>
+            <span class="text-[10px] text-outline shrink-0">${item.mode} • ${new Date(item.createdAt).toLocaleTimeString()}</span>
+          </div>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    console.error("Failed loading AI agent status:", err);
+  }
+}
+
+document.getElementById("saveAiConfigBtn")?.addEventListener("click", async () => {
+  const enabled = Boolean(document.getElementById("aiGuardEnabledToggle")?.checked);
+  const autoRetry = Boolean(document.getElementById("aiAutoRetryToggle")?.checked);
+  const model = document.getElementById("aiModelSelect")?.value || "gpt-4o-mini";
+  await authFetch(`${API_BASE}/admin/ai-agent/config`, {
+    method: "POST",
+    body: JSON.stringify({ enabled, autoRetry, model }),
+  });
+  await loadAiAgentStatus();
+});
+
+document.getElementById("refreshAiStatusBtn")?.addEventListener("click", loadAiAgentStatus);
+
+document.getElementById("clearAiLogsBtn")?.addEventListener("click", async () => {
+  await authFetch(`${API_BASE}/admin/ai-agent/clear`, { method: "POST" });
+  await loadAiAgentStatus();
+});
+
+document.getElementById("testAiErrorBtn")?.addEventListener("click", async () => {
+  const input = document.getElementById("testAiErrorInput");
+  const errorMessage = input?.value?.trim() || "Payload Too Large: chunk exceeds 1MB limit";
+  await authFetch(`${API_BASE}/ai-agent/solve-error`, {
+    method: "POST",
+    body: JSON.stringify({ errorMessage, statusCode: 413, route: "/admin/dashboard-test" }),
+  });
+  await loadAiAgentStatus();
+});
+
+setTimeout(loadAiAgentStatus, 1200);
+

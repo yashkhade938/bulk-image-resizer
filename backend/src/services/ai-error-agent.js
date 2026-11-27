@@ -106,6 +106,44 @@ export function autoFixResizerSettings({ category, currentSettings = {} }) {
 }
 
 const adminEscalations = [];
+const recentActivity = [];
+
+const aiAgentConfig = {
+  enabled: true,
+  autoRetry: true,
+  model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+};
+
+export function getAiAgentConfig() {
+  return { ...aiAgentConfig };
+}
+
+export function updateAiAgentConfig(patch = {}) {
+  if (typeof patch.enabled === "boolean") aiAgentConfig.enabled = patch.enabled;
+  if (typeof patch.autoRetry === "boolean") aiAgentConfig.autoRetry = patch.autoRetry;
+  if (typeof patch.model === "string" && patch.model.trim()) {
+    aiAgentConfig.model = patch.model.trim();
+  }
+  return getAiAgentConfig();
+}
+
+function recordActivity(entry) {
+  recentActivity.unshift({
+    id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    createdAt: new Date().toISOString(),
+    ...entry,
+  });
+  if (recentActivity.length > 50) recentActivity.pop();
+}
+
+export function getAiActivityLog() {
+  return [...recentActivity];
+}
+
+export function clearAiActivityLog() {
+  recentActivity.length = 0;
+  adminEscalations.length = 0;
+}
 
 export function escalateToAdmin({ category, summary, errorContext }) {
   const entry = {
@@ -178,13 +216,31 @@ function runAgentTool(name, args) {
 }
 
 export async function solveBulkResizerError(errorContext) {
+  if (!aiAgentConfig.enabled) {
+    return {
+      mode: "disabled",
+      diagnosis: {
+        category: "DISABLED",
+        recoverable: false,
+        rootCause: "AI Self-Healing Guard is paused by an administrator.",
+        recommendedAction: "Enable AI Self-Healing in the Admin Panel.",
+      },
+      autoFix: { ok: false, updatedSettings: { retry: false } },
+      message: "AI Self-Healing is currently paused by admin.",
+    };
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
-  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+  const model = aiAgentConfig.model || process.env.OPENAI_MODEL || "gpt-4o-mini";
 
   const diagnosis = inspectBulkResizerError(errorContext);
   const localFix = diagnosis.recoverable
     ? autoFixResizerSettings({ category: diagnosis.category, currentSettings: errorContext.settings })
     : null;
+
+  if (localFix && !aiAgentConfig.autoRetry) {
+    localFix.updatedSettings.retry = false;
+  }
 
   if (!apiKey) {
     if (!diagnosis.recoverable) {
@@ -194,12 +250,20 @@ export async function solveBulkResizerError(errorContext) {
         errorContext,
       });
     }
-    return {
+    const fallbackOut = {
       mode: "deterministic-fallback",
       diagnosis,
       autoFix: localFix,
       message: diagnosis.recommendedAction,
     };
+    recordActivity({
+      route: errorContext.route || "/bulk-resizer",
+      category: diagnosis.category,
+      recoverable: diagnosis.recoverable,
+      mode: fallbackOut.mode,
+      message: fallbackOut.message,
+    });
+    return fallbackOut;
   }
 
   try {
@@ -220,6 +284,9 @@ export async function solveBulkResizerError(errorContext) {
           const result = runAgentTool(call.name, JSON.parse(call.arguments || "{}"));
           if (call.name === "auto_fix_resizer_settings") {
             latestFix = result;
+            if (latestFix?.updatedSettings && !aiAgentConfig.autoRetry) {
+              latestFix.updatedSettings.retry = false;
+            }
           }
           return {
             type: "function_call_output",
@@ -237,20 +304,36 @@ export async function solveBulkResizerError(errorContext) {
       });
     }
 
-    return {
+    const agentOut = {
       mode: "openai-agent",
       model,
       diagnosis,
       autoFix: latestFix,
       message: response.output_text || diagnosis.recommendedAction,
     };
+    recordActivity({
+      route: errorContext.route || "/bulk-resizer",
+      category: diagnosis.category,
+      recoverable: diagnosis.recoverable,
+      mode: agentOut.mode,
+      message: agentOut.message,
+    });
+    return agentOut;
   } catch (err) {
     console.error("AI agent fallback triggered:", err?.message || err);
-    return {
+    const errOut = {
       mode: "deterministic-fallback",
       diagnosis,
       autoFix: localFix,
       message: diagnosis.recommendedAction,
     };
+    recordActivity({
+      route: errorContext.route || "/bulk-resizer",
+      category: diagnosis.category,
+      recoverable: diagnosis.recoverable,
+      mode: errOut.mode,
+      message: errOut.message,
+    });
+    return errOut;
   }
 }
