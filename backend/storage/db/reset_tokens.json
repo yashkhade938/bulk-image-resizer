@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rst_1788170971654_61aba727f24d54699bcdada9829cc812",
+    "user_id": "usr_1788170971463_5d43b",
+    "token_hash": "qa-admin-token-hash",
+    "system": "admin",
+    "expires_at": "2026-08-31T10:24:31.654Z",
+    "used": true
+  },
+  {
+    "id": "rst_1788170971651_7f9998521c951388634349d22dcbb197",
+    "user_id": "wusr_1788170971627_39k1i",
+    "token_hash": "qa-website-token-hash",
+    "system": "website",
+    "expires_at": "2026-08-31T10:24:31.651Z",
+    "used": true
+  },
+  {
+    "id": "rst_1787055696793_jvfs91kz7c",
+    "user_id": "usr_1787055696604_0miqh",
+    "token_hash": "$2a$10$Tw3sEQDvPy3umnqWOSCwh.lHc5RqIjdr8ESBz5bmZz4VllVEoiwTy",
+    "expires_at": "2026-08-18T12:23:36.793Z",
+    "used": false
+  },
+  {
+    "id": "rst_1787055696701_u5tsk3s2hpo",
+    "user_id": "wusr_1787055696599_1p0co",
+    "token_hash": "$2a$10$OisSNNkHk2H8pZ5xWmGXWucNzCImxZLd03QRFkB0nSUdn9seVjKqW",
+    "expires_at": "2026-08-18T12:23:36.701Z",
+    "used": false
+  }
+]

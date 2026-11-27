@@ -1,0 +1,47 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="140" y1="110" x2="888" y2="930" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0A2033"/>
+      <stop offset="1" stop-color="#0D304A"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(312 260) rotate(44.8) scale(364 312)">
+      <stop stop-color="#57C8FF" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#57C8FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(760 770) rotate(180) scale(280 240)">
+      <stop stop-color="#FFC890" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFC890" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panelStroke" x1="328" y1="266" x2="698" y2="736" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8DDEFF"/>
+      <stop offset="1" stop-color="#FFD8A7"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#5CCEFF"/>
+      <stop offset="1" stop-color="#FFCA8A"/>
+    </linearGradient>
+  </defs>
+  <rect x="72" y="72" width="880" height="880" rx="232" fill="url(#bg)"/>
+  <rect x="72" y="72" width="880" height="880" rx="232" fill="url(#glowA)"/>
+  <rect x="72" y="72" width="880" height="880" rx="232" fill="url(#glowB)"/>
+  <rect x="88" y="88" width="848" height="848" rx="216" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+
+  <rect x="248" y="240" width="528" height="528" rx="144" fill="rgba(7,24,39,0.88)"/>
+  <rect x="248" y="240" width="528" height="528" rx="144" stroke="url(#panelStroke)" stroke-width="20"/>
+
+  <path d="M332 338V266H404" stroke="#7DD9FF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M692 266H764V338" stroke="#7DD9FF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M332 670V742H404" stroke="#FFD29B" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M692 742H764V670" stroke="#FFD29B" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="356" y="356" width="312" height="248" rx="54" fill="rgba(255,255,255,0.05)" stroke="rgba(173,225,255,0.18)" stroke-width="10"/>
+  <circle cx="605" cy="420" r="30" fill="#7EDBFF"/>
+  <path d="M396 554L478 474L542 528L596 462L628 490V554H396Z" fill="url(#badge)"/>
+
+  <circle cx="704" cy="704" r="104" fill="#091B2B"/>
+  <circle cx="704" cy="704" r="92" fill="url(#badge)"/>
+  <path d="M666 724V674H616" stroke="#0B2234" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M742 684V734H792" stroke="#0B2234" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M616 674L676 734" stroke="#0B2234" stroke-width="24" stroke-linecap="round"/>
+  <path d="M792 734L732 674" stroke="#0B2234" stroke-width="24" stroke-linecap="round"/>
+</svg>

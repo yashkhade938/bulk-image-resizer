@@ -1,0 +1,57 @@
+{
+  "id": "/?source=pwa",
+  "name": "YK Photo Resize - Batch Photo & Image Resizer",
+  "short_name": "YK Resize",
+  "description": "Lightning-fast, 100% private batch photo resizer and compressor that works completely offline. No uploads, zero cloud leakage.",
+  "start_url": "/workspace?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "background_color": "#faf9fa",
+  "theme_color": "#094cb2",
+  "icons": [
+    {
+      "src": "/assets/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Launch Workstation",
+      "short_name": "Workstation",
+      "description": "Open the image resize workstation",
+      "url": "/workspace?source=shortcut",
+      "icons": [{ "src": "/assets/pwa-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bulk Resizer 2.0",
+      "short_name": "Bulk Resizer",
+      "description": "Batch process multiple ZIP archives",
+      "url": "/bulk-resizer?source=shortcut",
+      "icons": [{ "src": "/assets/pwa-icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "categories": [
+    "photo",
+    "productivity",
+    "utilities",
+    "graphics"
+  ],
+  "prefer_related_applications": false,
+  "lang": "en",
+  "dir": "ltr"
+}

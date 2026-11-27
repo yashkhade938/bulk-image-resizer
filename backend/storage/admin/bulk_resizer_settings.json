@@ -1,0 +1,11 @@
+{
+  "defaultFormat": "jpeg",
+  "defaultQuality": 85,
+  "maxZipsPerBatch": 60,
+  "maxTotalImages": 10000,
+  "retentionHours": 48,
+  "allowMasterZipDownload": true,
+  "preserveFolderStructure": true,
+  "autoPurgeDays": 7,
+  "rateLimitPerMinute": 60
+}

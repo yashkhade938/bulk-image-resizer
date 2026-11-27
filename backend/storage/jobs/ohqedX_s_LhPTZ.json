@@ -1,0 +1,97 @@
+{
+  "id": "ohqedX_s_LhPTZ",
+  "status": "completed",
+  "createdAt": "2026-08-21T06:47:19.454Z",
+  "settings": {
+    "mode": "percentage",
+    "percentage": 50,
+    "maxWidth": 1200,
+    "maxHeight": 1200,
+    "longestSide": 1200,
+    "outputFormat": "jpeg",
+    "quality": 85,
+    "noUpscale": true,
+    "suffix": "",
+    "examUpload": false,
+    "background": "#ffffff"
+  },
+  "files": [
+    {
+      "id": "Jv1XKDGLQc",
+      "originalName": "test_img1.jpg",
+      "storedName": "1787294839491-test_img1.jpg",
+      "inputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\uploads\\ohqedX_s_LhPTZ\\1787294839491-test_img1.jpg",
+      "mimeType": "application/octet-stream",
+      "size": 3118,
+      "status": "done",
+      "error": null,
+      "outputName": "test_img1.jpg",
+      "outputBytes": 685,
+      "outputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\processed\\ohqedX_s_LhPTZ\\test_img1.jpg",
+      "outputWidth": 400,
+      "outputHeight": 300
+    },
+    {
+      "id": "vr5Xbp0e4f",
+      "originalName": "test_img2.jpg",
+      "storedName": "1787294839491-test_img2.jpg",
+      "inputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\uploads\\ohqedX_s_LhPTZ\\1787294839491-test_img2.jpg",
+      "mimeType": "application/octet-stream",
+      "size": 3118,
+      "status": "done",
+      "error": null,
+      "outputName": "test_img2.jpg",
+      "outputBytes": 685,
+      "outputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\processed\\ohqedX_s_LhPTZ\\test_img2.jpg",
+      "outputWidth": 400,
+      "outputHeight": 300
+    },
+    {
+      "id": "zyU2rTht-q",
+      "originalName": "test_img3.jpg",
+      "storedName": "1787294839508-test_img3.jpg",
+      "inputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\uploads\\ohqedX_s_LhPTZ\\1787294839508-test_img3.jpg",
+      "mimeType": "application/octet-stream",
+      "size": 3118,
+      "status": "done",
+      "error": null,
+      "outputName": "test_img3.jpg",
+      "outputBytes": 685,
+      "outputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\processed\\ohqedX_s_LhPTZ\\test_img3.jpg",
+      "outputWidth": 400,
+      "outputHeight": 300
+    },
+    {
+      "id": "pyCo0k6suK",
+      "originalName": "test_img4.jpg",
+      "storedName": "1787294839508-test_img4.jpg",
+      "inputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\uploads\\ohqedX_s_LhPTZ\\1787294839508-test_img4.jpg",
+      "mimeType": "application/octet-stream",
+      "size": 3118,
+      "status": "done",
+      "error": null,
+      "outputName": "test_img4.jpg",
+      "outputBytes": 685,
+      "outputPath": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\processed\\ohqedX_s_LhPTZ\\test_img4.jpg",
+      "outputWidth": 400,
+      "outputHeight": 300
+    }
+  ],
+  "counts": {
+    "total": 4,
+    "completed": 4,
+    "failed": 0
+  },
+  "progress": {
+    "completed": 4,
+    "total": 4,
+    "label": "Batch ready"
+  },
+  "archive": {
+    "path": "c:\\Users\\Yash Khade\\Documents\\Yash Khade_1\\backend\\storage\\archives\\ohqedX_s_LhPTZ.zip",
+    "fileName": "yk-photo-resize-ohqedX_s_LhPTZ.zip",
+    "size": 1194
+  },
+  "startedAt": "2026-08-21T06:47:19.530Z",
+  "completedAt": "2026-08-21T06:47:19.662Z"
+}

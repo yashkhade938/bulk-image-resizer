@@ -1,0 +1,90 @@
+[
+  {
+    "session_id": "wsess_1786969693761_itdhmig",
+    "user_id": "wusr_1786969693668_oos1g",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:28:13.761Z",
+    "expires_at": "2026-08-24T12:28:13.761Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969693670_717d8kc",
+    "user_id": "wusr_1786969693668_oos1g",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:28:13.670Z",
+    "expires_at": "2026-08-24T12:28:13.670Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969675511_tr5tu1f",
+    "user_id": "wusr_1786969675426_gvuta",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:27:55.511Z",
+    "expires_at": "2026-08-24T12:27:55.511Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969675428_7jo1cv9",
+    "user_id": "wusr_1786969675426_gvuta",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:27:55.428Z",
+    "expires_at": "2026-08-24T12:27:55.428Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969664047_ladndh2",
+    "user_id": "wusr_1786969663966_adkc3",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:27:44.047Z",
+    "expires_at": "2026-08-24T12:27:44.047Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969663969_c1hcc0r",
+    "user_id": "wusr_1786969663966_adkc3",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:27:43.969Z",
+    "expires_at": "2026-08-24T12:27:43.969Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969343591_kwj2f2o",
+    "user_id": "wusr_1786969343187_u9pdz",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:22:23.591Z",
+    "expires_at": "2026-08-24T12:22:23.591Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969343278_mn4yi7c",
+    "user_id": "wusr_1786969343187_u9pdz",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:22:23.278Z",
+    "expires_at": "2026-08-24T12:22:23.278Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786969343190_xxim5no",
+    "user_id": "wusr_1786969343187_u9pdz",
+    "session_type": "website",
+    "created_at": "2026-08-17T12:22:23.190Z",
+    "expires_at": "2026-08-24T12:22:23.190Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "wsess_1786966645872_hctf1wo",
+    "user_id": "wusr_1786966645746_094bi",
+    "session_type": "website",
+    "created_at": "2026-08-17T11:37:25.872Z",
+    "expires_at": "2026-08-24T11:37:25.872Z",
+    "ip_address": "::1"
+  },
+  {
+    "session_id": "wsess_1786966645751_2qcwznj",
+    "user_id": "wusr_1786966645746_094bi",
+    "session_type": "website",
+    "created_at": "2026-08-17T11:37:25.751Z",
+    "expires_at": "2026-08-24T11:37:25.751Z",
+    "ip_address": "::1"
+  }
+]

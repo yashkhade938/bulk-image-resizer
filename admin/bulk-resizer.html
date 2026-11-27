@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Bulk Resizer 2.0 | Dedicated Admin Console</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/yk-theme.css?v=20261027b">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background": "#09090b",
+            "surface": "#121215",
+            "surface-container-lowest": "#18181b",
+            "surface-container-low": "#1f1f23",
+            "surface-container": "#27272a",
+            "surface-container-high": "#3f3f46",
+            "surface-container-highest": "#52525b",
+            "on-background": "#f4f4f5",
+            "on-surface": "#f4f4f5",
+            "on-surface-variant": "#a1a1aa",
+            "primary": "#ffffff",
+            "on-primary": "#09090b",
+            "secondary": "#06b6d4",
+            "secondary-container": "#0891b2",
+            "on-secondary-container": "#ffffff",
+            "outline-variant": "#27272a",
+            "error": "#ef4444"
+          },
+          fontFamily: {
+            body: ["Inter", "sans-serif"],
+            mono: ["Geist", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+    }
+    .sidebar-item {
+      position: relative;
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sidebar-item:hover .material-symbols-outlined {
+      transform: scale(1.08);
+      transition: transform 150ms ease-out;
+    }
+    .nav-link.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0.04) 100%);
+      color: #ffffff !important;
+      border-left: 3px solid #06b6d4;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .nav-link.active .material-symbols-outlined {
+      color: #22d3ee !important;
+    }
+    .glass-header {
+      background: rgba(18, 18, 21, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    table th, table td {
+      vertical-align: middle;
+    }
+  </style>
+  <style id="yk-auth-guard">
+    body > :not(#authLoadingScreen) { display: none !important; }
+  </style>
+</head>
+<body class="bg-background font-body text-on-background min-h-screen flex flex-col antialiased">
+
+  <!-- Admin Authentication Gating Loading Screen -->
+  <div id="authLoadingScreen" class="fixed inset-0 z-[99999] bg-background flex flex-col items-center justify-center gap-4 transition-opacity duration-200">
+    <div class="w-12 h-12 rounded-2xl bg-cyan-600 flex items-center justify-center text-white shadow-lg animate-pulse">
+      <span class="material-symbols-outlined text-2xl">dynamic_feed</span>
+    </div>
+    <div class="flex items-center gap-2 text-on-surface font-mono font-semibold text-sm">
+      <span>Connecting to Bulk Resizer Console</span>
+      <span class="inline-flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.4s]"></span>
+      </span>
+    </div>
+    <p class="text-xs font-mono text-on-surface-variant">Validating administrative security token...</p>
+  </div>
+
+  <!-- Dedicated Left Sidebar Navigation -->
+  <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between transition-all duration-300">
+    <div>
+      <!-- Brand Header -->
+      <div class="h-20 px-6 flex items-center justify-between border-b border-outline-variant">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white font-extrabold flex items-center justify-center text-lg shadow-lg shadow-cyan-500/20">
+            <span class="material-symbols-outlined text-[20px]">dynamic_feed</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-bold text-sm tracking-tight text-on-surface uppercase">Bulk Resizer 2.0</span>
+            <span class="text-[10px] text-cyan-400 font-mono uppercase tracking-wider">Admin Console</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links (9 Dedicated Views) -->
+      <nav class="px-3 space-y-1 py-4 text-xs font-sans">
+        <button data-view="dashboard" class="nav-link sidebar-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-cyan-400">dashboard</span>
+          <span class="font-medium text-xs">Dashboard</span>
+        </button>
+
+        <button data-view="jobs" class="nav-link sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-indigo-400">sync</span>
+            <span class="font-medium text-xs">Processing Jobs</span>
+          </div>
+          <span id="navActiveJobsBadge" class="hidden text-[9px] font-mono font-bold bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full border border-cyan-500/30">0</span>
+        </button>
+
+        <button data-view="zips" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-amber-400">folder_zip</span>
+          <span class="font-medium text-xs">ZIP Files</span>
+        </button>
+
+        <button data-view="completed" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-emerald-400">task_alt</span>
+          <span class="font-medium text-xs">Completed</span>
+        </button>
+
+        <button data-view="failed" class="nav-link sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-red-400">error</span>
+            <span class="font-medium text-xs">Failed Jobs</span>
+          </div>
+          <span id="navFailedJobsBadge" class="hidden text-[9px] font-mono font-bold bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full border border-red-500/30">0</span>
+        </button>
+
+        <button data-view="history" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-purple-400">history</span>
+          <span class="font-medium text-xs">Processing History</span>
+        </button>
+
+        <button data-view="analytics" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-sky-400">bar_chart</span>
+          <span class="font-medium text-xs">Analytics</span>
+        </button>
+
+        <button data-view="storage" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-teal-400">hard_drive</span>
+          <span class="font-medium text-xs">Storage / Usage</span>
+        </button>
+
+        <button data-view="settings" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-slate-400">settings</span>
+          <span class="font-medium text-xs">Settings</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer: Switch to Main Excite Admin Panel -->
+    <div class="p-4 border-t border-outline-variant space-y-2">
+      <a href="/admin/dashboard" class="w-full py-2.5 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-mono flex items-center justify-center gap-2 transition-all no-underline border border-outline-variant">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span>Main Admin Panel</span>
+      </a>
+      <div class="px-3 py-2 bg-surface-container-low rounded-xl border border-outline-variant/50 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span class="text-[11px] font-mono text-on-surface-variant">Bulk Engine 2.0</span>
+        </div>
+        <span class="text-[9px] font-mono bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded">Active</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Header & Content Area -->
+  <div class="pl-72 flex flex-col min-h-screen">
+    
+    <!-- Top Fixed Header -->
+    <header class="fixed top-0 left-72 right-0 h-20 glass-header border-b border-outline-variant z-40 px-8 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-mono text-on-surface-variant">Excite Admin</span>
+        <span class="text-xs text-outline-variant">/</span>
+        <h1 id="headerViewTitle" class="text-sm font-bold font-mono text-on-surface uppercase tracking-wider">Dashboard</h1>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Live Refresh Button -->
+        <button id="refreshBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-mono transition-all border border-outline-variant">
+          <span class="material-symbols-outlined text-[16px] text-cyan-400">refresh</span>
+          <span>Refresh</span>
+        </button>
+
+        <!-- Admin Profile -->
+        <div class="flex items-center gap-3 pl-4 border-l border-outline-variant">
+          <div class="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center justify-center font-mono text-xs font-bold">
+            <span id="adminInitials">AD</span>
+          </div>
+          <div class="flex flex-col text-left">
+            <span id="adminEmailDisplay" class="text-xs font-mono font-medium text-on-surface">admin@ykphotoresize.in</span>
+            <span class="text-[10px] font-mono text-cyan-400">Super Admin</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Panels Container -->
+    <main class="flex-1 mt-20 p-8">
+      
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view_dashboard" class="admin-view space-y-8">
+        
+        <!-- KPI Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-surface-container-low border border-outline-variant flex flex-col justify-between">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Total ZIPs Processed</span>
+              <span class="material-symbols-outlined text-cyan-400">folder_zip</span>
+            </div>
+            <div class="mt-4">
+              <span id="kpiTotalZips" class="text-3xl font-mono font-bold text-on-surface">0</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-low border border-outline-variant flex flex-col justify-between">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Total Images Resized</span>
+              <span class="material-symbols-outlined text-indigo-400">photo_library</span>
+            </div>
+            <div class="mt-4">
+              <span id="kpiTotalImages" class="text-3xl font-mono font-bold text-on-surface">0</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-low border border-outline-variant flex flex-col justify-between">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Completed Bulk Jobs</span>
+              <span class="material-symbols-outlined text-emerald-400">task_alt</span>
+            </div>
+            <div class="mt-4">
+              <span id="kpiCompletedJobs" class="text-3xl font-mono font-bold text-emerald-400">0</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-low border border-outline-variant flex flex-col justify-between">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Failed Jobs</span>
+              <span class="material-symbols-outlined text-red-400">error</span>
+            </div>
+            <div class="mt-4">
+              <span id="kpiFailedJobs" class="text-3xl font-mono font-bold text-red-400">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Engine Health & Metrics Widget -->
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-cyan-500/30 shadow-lg space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant/40 pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">monitor_heart</span>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold font-mono text-on-surface uppercase flex items-center gap-2">
+                  <span>Engine Live Telemetry & Health</span>
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>100% OPERATIONAL</span>
+                  </span>
+                </h3>
+                <p class="text-[11px] font-mono text-on-surface-variant">Real-time processing latency, throughput metrics, and server-side health indicators</p>
+              </div>
+            </div>
+            <!-- API Ping Indicator -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-xs font-mono">
+              <span class="text-on-surface-variant">API Ping:</span>
+              <span id="metricApiPing" class="text-emerald-400 font-bold font-mono">-- ms</span>
+            </div>
+          </div>
+
+          <!-- Gauges Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+            <!-- Latency Gauge -->
+            <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/60 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-on-surface-variant mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider">Average Job Latency</span>
+                <span class="material-symbols-outlined text-sm text-cyan-400">timer</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="metricAvgDuration" class="text-2xl font-mono font-bold text-cyan-300">--</span>
+                <span class="text-xs font-mono text-on-surface-variant">sec/job</span>
+              </div>
+              <div class="w-full bg-surface-container-highest rounded-full h-1.5 mt-3 overflow-hidden">
+                <div id="metricLatencyBar" class="bg-cyan-400 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+              </div>
+            </div>
+
+            <!-- Throughput Gauge -->
+            <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/60 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-on-surface-variant mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider">Throughput Rate</span>
+                <span class="material-symbols-outlined text-sm text-indigo-400">speed</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="metricThroughput" class="text-2xl font-mono font-bold text-indigo-300">--</span>
+                <span class="text-xs font-mono text-on-surface-variant">photos/min</span>
+              </div>
+              <div class="w-full bg-surface-container-highest rounded-full h-1.5 mt-3 overflow-hidden">
+                <div id="metricThroughputBar" class="bg-indigo-400 h-1.5 rounded-full transition-all duration-500" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <!-- Compression Bandwidth Savings -->
+            <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/60 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-on-surface-variant mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider">Bandwidth Efficiency</span>
+                <span class="material-symbols-outlined text-sm text-emerald-400">compress</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="metricBandwidthSavings" class="text-2xl font-mono font-bold text-emerald-300">--</span>
+                <span class="text-xs font-mono text-on-surface-variant">savings</span>
+              </div>
+              <div class="w-full bg-surface-container-highest rounded-full h-1.5 mt-3 overflow-hidden">
+                <div id="metricSavingsBar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 75%"></div>
+              </div>
+            </div>
+
+            <!-- Job Reliability Index -->
+            <div class="p-4 rounded-xl bg-surface-container border border-outline-variant/60 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-on-surface-variant mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider">Reliability Index</span>
+                <span class="material-symbols-outlined text-sm text-amber-400">verified</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="metricSuccessRate" class="text-2xl font-mono font-bold text-amber-300">100%</span>
+                <span class="text-xs font-mono text-on-surface-variant">success rate</span>
+              </div>
+              <div class="w-full bg-surface-container-highest rounded-full h-1.5 mt-3 overflow-hidden">
+                <div id="metricReliabilityBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Actions Toolbar Card -->
+        <div class="p-5 rounded-2xl bg-surface-container-low border border-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-cyan-400 border border-outline-variant">
+              <span class="material-symbols-outlined text-[20px]">download_2</span>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold font-mono text-on-surface uppercase">Reports & Data Exporters</h4>
+              <p class="text-[11px] font-mono text-on-surface-variant">One-click export of job history and user statistics into formatted Excel/CSV summaries</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="exportJobsReportBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">table_chart</span>
+              <span>Jobs History (CSV)</span>
+            </button>
+            <button id="exportUserStatsBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-mono font-bold transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">group</span>
+              <span>User Stats (CSV)</span>
+            </button>
+            <button id="exportAuditLogBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-xs font-mono font-bold transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">shield_person</span>
+              <span>Audit Logs (CSV)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Jobs Table -->
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-cyan-400">history</span>
+              <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Recent Bulk Operations</h3>
+            </div>
+            <button data-jump-view="jobs" class="text-xs font-mono text-cyan-400 hover:underline">View All Jobs &rarr;</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="border-b border-outline-variant text-on-surface-variant">
+                <tr>
+                  <th class="py-3 px-4">Job ID</th>
+                  <th class="py-3 px-4">Date</th>
+                  <th class="py-3 px-4">User</th>
+                  <th class="py-3 px-4">ZIPs</th>
+                  <th class="py-3 px-4">Images</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardRecentJobsTable" class="divide-y divide-outline-variant/40">
+                <tr><td colspan="7" class="py-6 text-center text-on-surface-variant">Loading jobs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 2. PROCESSING JOBS VIEW -->
+      <section id="view_jobs" class="admin-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2" id="jobsStatusFilterGroup">
+            <button data-jobs-filter="all" class="jobs-filter-btn active px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold">All</button>
+            <button data-jobs-filter="completed" class="jobs-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Completed</button>
+            <button data-jobs-filter="processing" class="jobs-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Processing</button>
+            <button data-jobs-filter="uploading" class="jobs-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Uploading</button>
+            <button data-jobs-filter="failed" class="jobs-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Failed</button>
+            <button data-jobs-filter="cancelled" class="jobs-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Cancelled</button>
+            <button data-jobs-filter="expired" class="jobs-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Expired</button>
+          </div>
+          <div class="w-72">
+            <input id="jobsSearchInput" type="text" placeholder="Search by Job ID or User..." class="w-full bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant focus:border-cyan-400 outline-none" />
+          </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant overflow-x-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="border-b border-outline-variant text-on-surface-variant">
+              <tr>
+                <th class="py-3 px-4">Job ID</th>
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">User</th>
+                <th class="py-3 px-4">ZIP Archives</th>
+                <th class="py-3 px-4">Images</th>
+                <th class="py-3 px-4">Duration</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobsFullTable" class="divide-y divide-outline-variant/40">
+              <tr><td colspan="8" class="py-6 text-center text-on-surface-variant">Loading jobs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. ZIP FILES VIEW -->
+      <section id="view_zips" class="admin-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Tracked ZIP Archives</h3>
+            <p class="text-xs text-on-surface-variant font-mono mt-0.5">Real-time status tracking for every individual ZIP archive payload</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="reconcileZipsBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20 transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">sync</span>
+              <span>Reconcile Stale Jobs</span>
+            </button>
+            <input id="zipsSearchInput" type="text" placeholder="Search archive filename or Job ID..." class="w-72 bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant focus:border-cyan-400 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="zipsStatusFilterGroup">
+          <button data-zip-filter="all" class="zip-filter-btn active px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold">All</button>
+          <button data-zip-filter="completed" class="zip-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Completed</button>
+          <button data-zip-filter="processing" class="zip-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Processing</button>
+          <button data-zip-filter="uploading" class="zip-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Uploading</button>
+          <button data-zip-filter="failed" class="zip-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Failed</button>
+          <button data-zip-filter="cancelled" class="zip-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Cancelled</button>
+          <button data-zip-filter="expired" class="zip-filter-btn px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-mono">Expired</button>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant overflow-x-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="border-b border-outline-variant text-on-surface-variant">
+              <tr>
+                <th class="py-3 px-4">Archive Name</th>
+                <th class="py-3 px-4">Job Reference</th>
+                <th class="py-3 px-4">Image Count</th>
+                <th class="py-3 px-4">Size</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="zipsFullTable" class="divide-y divide-outline-variant/40">
+              <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading ZIP files...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. COMPLETED JOBS VIEW -->
+      <section id="view_completed" class="admin-view hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-emerald-500/20 overflow-x-auto">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-emerald-400">task_alt</span>
+            <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Successfully Processed Jobs</h3>
+          </div>
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="border-b border-outline-variant text-on-surface-variant">
+              <tr>
+                <th class="py-3 px-4">Job ID</th>
+                <th class="py-3 px-4">Completed Date</th>
+                <th class="py-3 px-4">User</th>
+                <th class="py-3 px-4">ZIPs</th>
+                <th class="py-3 px-4">Photos</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="completedJobsTable" class="divide-y divide-outline-variant/40">
+              <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading completed jobs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. FAILED JOBS VIEW -->
+      <section id="view_failed" class="admin-view hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-red-500/20 overflow-x-auto">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-red-400">error</span>
+            <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Failed & Interrupted Jobs</h3>
+          </div>
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="border-b border-outline-variant text-on-surface-variant">
+              <tr>
+                <th class="py-3 px-4">Job ID</th>
+                <th class="py-3 px-4">Failed Date</th>
+                <th class="py-3 px-4">User</th>
+                <th class="py-3 px-4">Error Cause</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="failedJobsTable" class="divide-y divide-outline-variant/40">
+              <tr><td colspan="5" class="py-6 text-center text-on-surface-variant">No failed jobs recorded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. PROCESSING HISTORY VIEW -->
+      <section id="view_history" class="admin-view hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Complete Audit Trail</h3>
+          <div class="flex items-center gap-2">
+            <button id="exportHistoryCsvBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 text-xs font-mono border border-cyan-500/30 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              <span>Export Jobs CSV</span>
+            </button>
+            <button id="exportHistoryUserStatsBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 text-xs font-mono border border-indigo-500/30 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">group</span>
+              <span>Export User Stats</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant overflow-x-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="border-b border-outline-variant text-on-surface-variant">
+              <tr>
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">Job ID</th>
+                <th class="py-3 px-4">User Email</th>
+                <th class="py-3 px-4">Total Archives</th>
+                <th class="py-3 px-4">Total Photos</th>
+                <th class="py-3 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable" class="divide-y divide-outline-variant/40">
+              <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. ANALYTICS VIEW -->
+      <section id="view_analytics" class="admin-view hidden space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant space-y-3">
+            <span class="text-xs font-mono text-on-surface-variant uppercase">7-Day Throughput</span>
+            <div id="analyticsDailyBars" class="flex items-end gap-2 h-36 pt-4 border-b border-outline-variant/40"></div>
+            <div class="flex justify-between text-[10px] font-mono text-on-surface-variant">
+              <span>7 Days Ago</span>
+              <span>Today</span>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant space-y-3">
+            <span class="text-xs font-mono text-on-surface-variant uppercase">Success Rate</span>
+            <div class="flex items-center justify-center h-36">
+              <div class="text-center">
+                <span id="analyticsSuccessRate" class="text-4xl font-mono font-bold text-emerald-400">—</span>
+                <span class="block text-xs font-mono text-on-surface-variant mt-1">Batch Reliability</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant space-y-3">
+            <span class="text-xs font-mono text-on-surface-variant uppercase">Avg Time Per Job</span>
+            <div class="flex items-center justify-center h-36">
+              <div class="text-center">
+                <span id="analyticsAvgTime" class="text-4xl font-mono font-bold text-cyan-400">0s</span>
+                <span class="block text-xs font-mono text-on-surface-variant mt-1">Browser SIMD Engine</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. STORAGE / USAGE VIEW -->
+      <section id="view_storage" class="admin-view hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant space-y-6 max-w-2xl">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+            <div>
+              <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Storage & Cache Management</h3>
+              <p class="text-xs font-mono text-on-surface-variant mt-1">Manage temporary archives and cached result metadata.</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex justify-between items-center text-xs font-mono">
+              <span class="text-on-surface-variant">Total Output Data Processed:</span>
+              <span id="storageTotalData" class="font-bold text-on-surface">0 MB</span>
+            </div>
+            <div class="flex justify-between items-center text-xs font-mono">
+              <span class="text-on-surface-variant">Archived Results Retention:</span>
+              <span class="font-bold text-cyan-400">48 Hours</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-outline-variant flex items-center gap-4">
+            <button id="purgeStorageBtn" class="px-4 py-2 rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 border border-red-500/30 text-xs font-mono transition-all">
+              Purge Expired Storage Cache
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS VIEW -->
+      <section id="view_settings" class="admin-view hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant space-y-6 max-w-2xl">
+          <div class="border-b border-outline-variant pb-4">
+            <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Bulk Resizer Engine Settings</h3>
+            <p class="text-xs font-mono text-on-surface-variant mt-1">Configure global engine behavior and batch constraints.</p>
+          </div>
+
+          <form id="bulkSettingsForm" class="space-y-5">
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-mono text-on-surface-variant uppercase">Default Target Format</label>
+              <select id="settingDefaultFormat" class="bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none">
+                <option value="jpeg">JPEG (Universal Compatibility)</option>
+                <option value="png">PNG (Lossless)</option>
+                <option value="webp">WebP (High Efficiency)</option>
+                <option value="keep">Keep Original</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-mono text-on-surface-variant uppercase">Default Quality (%)</label>
+              <input id="settingDefaultQuality" type="number" min="1" max="100" class="bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-mono text-on-surface-variant uppercase">Max ZIPs Per Batch</label>
+              <input id="settingMaxZips" type="number" min="1" max="500" class="bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-mono text-on-surface-variant uppercase">Max Images Limit</label>
+              <input id="settingMaxImages" type="number" min="100" max="50000" class="bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-mono text-on-surface-variant uppercase">Retention Hours</label>
+              <input id="settingRetentionHours" type="number" min="1" max="720" class="bg-surface-container-lowest text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-mono font-bold transition-all shadow-md">
+              Save Bulk Resizer Settings
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Job Details Modal -->
+  <div id="jobDetailsModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-surface-container-low border border-outline-variant rounded-2xl max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+        <h3 class="text-sm font-bold font-mono text-on-surface">Job Inspection</h3>
+        <button id="closeJobDetailsModalBtn" class="text-on-surface-variant hover:text-on-surface text-sm">&times;</button>
+      </div>
+      <div id="jobDetailsContent" class="text-xs font-mono space-y-2 text-on-surface-variant overflow-y-auto max-h-96"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-[99999] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script src="/admin/rbac-config.js?v=20261027b"></script>
+  <script src="/admin/bulk-resizer.js?v=20261027b"></script>
+  <script>
+    setTimeout(function() {
+      var g = document.getElementById('yk-auth-guard');
+      if (g) g.remove();
+      var l = document.getElementById('authLoadingScreen');
+      if (l) { l.style.opacity = '0'; setTimeout(function(){ l.style.display = 'none'; }, 200); }
+    }, 1500);
+  </script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Workstation | YK Photo Resize</title>
+  <meta name="description" content="Prepare your visual assets for editorial publication. Upload, refine, and export batch images with precision." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://ykphotoresize.in/workspace" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0; 
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.22); }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#094cb2",
+            "inverse-surface": "#303031",
+            "surface-container": "#efedee",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            outline: "#737784",
+            secondary: "#5a5f63",
+            "on-tertiary-container": "#4a3f00",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#00419d",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed": "#211b00",
+            "primary-container": "#3366cc",
+            "on-secondary-fixed-variant": "#42474b",
+            "surface-container-high": "#e9e8e9",
+            "on-tertiary-fixed-variant": "#524600",
+            tertiary: "#6d5e00",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#606569",
+            "outline-variant": "#c3c6d5",
+            "on-primary-fixed": "#001946",
+            "surface-container-highest": "#e3e2e3",
+            background: "#faf9fa",
+            "on-primary-container": "#e7ebff",
+            "primary-fixed": "#d9e2ff",
+            "on-background": "#1b1c1d",
+            "surface-tint": "#2259bf",
+            "surface-container-low": "#f5f3f4",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e3e2e3",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#c2c7cc",
+            "tertiary-fixed-dim": "#dcc661",
+            "tertiary-fixed": "#f9e37a",
+            "surface-dim": "#dbdadb",
+            "tertiary-container": "#bfab49",
+            surface: "#faf9fa",
+            "inverse-on-surface": "#f2f0f1",
+            "on-secondary-fixed": "#171c20",
+            "inverse-primary": "#b1c5ff",
+            "secondary-fixed": "#dfe3e8",
+            "secondary-container": "#dfe3e8",
+            error: "#ba1a1a",
+            "surface-bright": "#faf9fa",
+            "on-surface-variant": "#434653",
+            "on-surface": "#1b1c1d",
+            "primary-fixed-dim": "#b1c5ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            full: "0.75rem"
+          },
+          fontFamily: {
+            headline: ["Noto Serif", "serif"],
+            display: ["Noto Serif", "serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Public Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style id="yk-auth-guard">
+    body > header, body > main, body > footer { display: none !important; }
+  </style>
+  <script src="./auth-client.js?v=20261027b"></script>
+  <script>
+    // Login Required: Authenticate to enter workstation
+    window.authClient.protectRoute({ requireAuth: true });
+  </script>
+</head>
+<body class="bg-background font-body text-on-surface antialiased">
+
+  <!-- Authentication Gating Loading Screen (State 1) -->
+  <div id="authLoadingScreen" class="fixed inset-0 z-[99999] bg-background flex flex-col items-center justify-center gap-4 transition-opacity duration-200">
+    <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-on-primary shadow-lg animate-pulse">
+      <span class="material-symbols-outlined text-2xl">lock</span>
+    </div>
+    <div class="flex items-center gap-2 text-on-surface font-headline font-semibold text-base">
+      <span>Checking Authentication</span>
+      <span class="inline-flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.4s]"></span>
+      </span>
+    </div>
+    <p class="text-xs font-label text-on-surface-variant">Verifying access credentials...</p>
+  </div>
+  
+  <!-- Alexandria Top Navigation -->
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-12">
+        <a href="/" class="text-2xl font-headline font-bold text-primary tracking-tight no-underline">
+          YK<span class="text-on-surface">.Resize</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-10">
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/">Home</a>
+          <a class="transition-colors duration-200 text-primary font-medium no-underline" href="/workspace">Workstation</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline flex items-center gap-1.5" href="/bulk-resizer">
+            <span>Bulk Resizer 2.0</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono font-bold bg-primary/10 text-primary">NEW</span>
+          </a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/photo-matcher">Photo Matcher</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/features">Features</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <!-- Direct Windows EXE Download Button -->
+        <a href="/downloads/YK-Photo-Resize-Setup.exe" download="YK-Photo-Resize-Setup.exe" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition-all shadow-sm no-underline" title="Download Official Windows Installer (.exe)">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          <span>Download .EXE</span>
+        </a>
+        <!-- 1-Click PWA Desktop App Install -->
+        <button id="pwaInstallNavBtn" class="pwa-install-trigger hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 text-xs font-mono font-bold transition-all shadow-sm cursor-pointer" title="Install 1-Click Desktop App (100% Offline)">
+          <span class="material-symbols-outlined text-[16px]">download_for_offline</span>
+          <span>Install App</span>
+        </button>
+        <div id="navAuthShell" class="flex items-center gap-3">
+          <a href="/login" class="text-xs font-label uppercase tracking-wider text-on-surface-variant hover:text-primary transition-colors no-underline">Login</a>
+          <a href="/signup" class="bg-primary text-on-primary font-label px-4 py-2 rounded-full text-xs font-medium no-underline hover:bg-primary-container transition-all">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-20">
+    <div class="flex flex-col w-full px-6 lg:px-12 py-12 max-w-7xl mx-auto">
+      
+      <!-- Bulk Resizer 2.0 Switcher Banner -->
+      <div class="mb-8 p-4 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-surface-container border border-primary/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined text-[20px]">dynamic_feed</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <strong class="text-sm font-headline font-bold text-on-surface">Bulk Resizer 2.0 is Live!</strong>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-primary text-on-primary uppercase">Multi-ZIP</span>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-0.5">Need to resize multiple post ZIP folders at once? Switch to our dedicated Multi-ZIP Bulk Resizer.</p>
+          </div>
+        </div>
+        <a href="/bulk-resizer" class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label text-xs font-semibold hover:bg-primary-container transition-all flex items-center gap-1.5 no-underline shrink-0 shadow-sm">
+          <span>Open Bulk Resizer 2.0</span>
+          <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+        </a>
+      </div>
+
+      <!-- Workstation Header -->
+      <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <h1 class="text-4xl lg:text-5xl font-headline font-bold text-on-surface mb-3 tracking-tight">Workstation</h1>
+          <p class="text-on-surface-variant font-body text-base max-w-2xl leading-relaxed">
+            Prepare your visual assets for editorial publication. Upload, refine, and export batch images with archival precision.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-label text-on-surface-variant font-mono">
+            <strong id="filesCount" class="text-on-surface font-bold text-sm">0</strong> files loaded
+          </span>
+          <button id="clearAllButton" class="text-xs font-label text-red-600 hover:text-red-700 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors" type="button">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Notification Bar -->
+      <div id="messageBar" class="hidden w-full mb-6 p-4 rounded-xl text-xs font-mono bg-primary/10 border border-primary/20 text-primary" role="status" aria-live="polite"></div>
+
+      <!-- Main Layout: Dropzone & File Queue (8 cols) + Export Config Sidebar (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        
+        <!-- Left Section: Ingestion, Progress & Live Queue -->
+        <div id="uploadPanel" class="lg:col-span-8 flex flex-col gap-8">
+          
+          <!-- Dropzone Container -->
+          <div class="relative group transition-all duration-300" id="dropZone">
+            <div class="absolute -inset-2 bg-primary/0 group-hover:bg-primary/5 rounded-2xl transition-colors duration-300 pointer-events-none"></div>
+            <div class="relative flex flex-col items-center justify-center py-16 px-8 border-2 border-dashed border-outline-variant/40 rounded-2xl bg-surface-container-lowest overflow-hidden text-center">
+              <div class="absolute inset-0 bg-gradient-to-br from-surface-container-lowest to-surface-container-low opacity-50 pointer-events-none"></div>
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-16 h-16 rounded-full bg-primary-container flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform duration-300 ease-out">
+                  <span class="material-symbols-outlined text-on-primary-container text-2xl" style="font-variation-settings: 'FILL' 1;">cloud_upload</span>
+                </div>
+                <h3 class="text-xl font-headline font-semibold text-on-surface mb-2">Select or drop imagery</h3>
+                <p class="text-sm font-body text-on-surface-variant max-w-sm mb-6">
+                  Supports JPEG, PNG, WebP, and ZIP archives. Up to 30,000 photos processed in-browser.
+                </p>
+                
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                  <label class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-xs uppercase tracking-wider hover:bg-primary-container cursor-pointer shadow-sm transition-all">
+                    <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/jfif,image/bmp,.jpg,.jpeg,.png,.webp,.jfif,.bmp,.zip,application/zip,application/x-zip-compressed" multiple hidden />
+                    Add Images
+                  </label>
+                  <label class="px-6 py-2.5 rounded-full bg-surface-container-high text-primary font-label text-xs uppercase tracking-wider hover:bg-surface-dim cursor-pointer transition-all">
+                    <input id="folderInput" type="file" webkitdirectory directory multiple hidden />
+                    Add Folder
+                  </label>
+                  <label class="px-6 py-2.5 rounded-full bg-surface-container-high text-primary font-label text-xs uppercase tracking-wider hover:bg-surface-dim cursor-pointer transition-all">
+                    <input id="zipInput" type="file" accept=".zip,application/zip,application/x-zip-compressed,multipart/x-zip" multiple hidden />
+                    Add ZIP
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar Shell -->
+          <div id="progressShell" class="progress-shell hidden p-6 bg-surface-container-lowest rounded-2xl border border-primary/20 shadow-sm">
+            <div class="flex justify-between items-center text-xs font-label mb-2">
+              <strong id="progressLabel" class="text-primary font-semibold">Processing batch...</strong>
+              <span id="progressMeta" class="text-on-surface-variant font-mono">0 / 0</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+              <div id="progressFill" class="bg-primary h-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Active File Queue & Table (Independent Scroll Container) -->
+          <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm border border-outline-variant/30 flex flex-col">
+            <div class="flex items-center justify-between mb-4 border-b border-surface-container pb-4">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl">view_list</span>
+                <h2 class="text-xl font-headline font-bold text-on-surface">Queue & Previews</h2>
+              </div>
+              <span id="outputHint" class="text-xs font-mono text-outline bg-surface-container-low px-3 py-1 rounded-full border border-outline-variant/30">0 files queued</span>
+            </div>
+
+            <!-- Scrollable Table Wrapper -->
+            <div class="w-full overflow-x-auto">
+              <div class="min-w-[560px] flex flex-col">
+                <!-- Pinned Table Header -->
+                <div class="grid grid-cols-[48px_1fr_100px_130px_90px] gap-4 px-4 py-2.5 font-label text-xs uppercase tracking-wider text-outline border-b border-surface-container items-center bg-surface-container-lowest sticky top-0 z-10">
+                  <div>Preview</div>
+                  <div>Filename & Dimensions</div>
+                  <div class="text-right">Original</div>
+                  <div class="text-right">Target Output</div>
+                  <div class="text-right">Status</div>
+                </div>
+
+                <!-- Dynamic File Table Rows (Separate Vertical Scroll Container) -->
+                <div id="fileTableBody" class="flex flex-col gap-2 min-h-[180px] max-h-[460px] overflow-y-auto pr-1.5 py-2 scroll-smooth">
+                  <div class="empty-row p-12 text-center text-on-surface-variant italic border border-dashed border-outline-variant/30 rounded-xl my-auto">
+                    No files loaded yet. Drop images above to begin.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sticky Summary Footer -->
+            <div class="mt-4 pt-4 border-t border-surface-container flex items-center justify-between text-xs font-mono text-on-surface-variant">
+              <div>Total Original Size: <strong id="originalSize" class="text-on-surface font-bold">0 B</strong></div>
+              <div>Last Export: <span id="lastExport" class="text-primary font-semibold">Ready to process</span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Section: Export Configuration Sidebar -->
+        <div class="lg:col-span-4 flex flex-col gap-8 sticky top-28">
+          <div class="bg-surface-container-lowest rounded-2xl p-8 shadow-xl shadow-outline/5 relative overflow-hidden border border-outline-variant/30">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+            <h3 class="text-lg font-headline font-bold text-on-surface mb-6 border-b border-surface-container pb-4">
+              Export Configuration
+            </h3>
+
+            <div class="flex flex-col gap-6">
+              
+              <!-- Scaling Mode -->
+              <div>
+                <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">Scaling Method</label>
+                <select id="resizeMode" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-2.5 px-3.5 rounded-lg border border-outline-variant/30 focus:border-primary outline-none">
+                  <option value="fit">Exact Dimensions / Fit Inside</option>
+                  <option value="longest">Longest Side Bound</option>
+                  <option value="percentage">Percentage Scaling</option>
+                </select>
+              </div>
+
+              <!-- Dimension Fields -->
+              <div id="fitFields" class="flex items-center gap-3">
+                <div class="flex-1">
+                  <div class="relative">
+                    <input id="maxWidthInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" value="1920"/>
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-label text-outline">W (px)</span>
+                  </div>
+                </div>
+                <span class="text-outline text-sm material-symbols-outlined">close</span>
+                <div class="flex-1">
+                  <div class="relative">
+                    <input id="maxHeightInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" value="1080"/>
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-label text-outline">H (px)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="percentageFields" class="hidden flex flex-col gap-1.5">
+                <label class="text-xs font-label uppercase tracking-widest text-outline">Percentage (%)</label>
+                <input id="percentageInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" max="400" value="50"/>
+              </div>
+
+              <div id="longestFields" class="hidden flex flex-col gap-1.5">
+                <label class="text-xs font-label uppercase tracking-widest text-outline">Longest Side (px)</label>
+                <input id="longestSideInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" value="1200"/>
+              </div>
+
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="noUpscaleInput" checked type="checkbox" class="accent-primary w-3.5 h-3.5 rounded-sm" />
+                <span class="text-xs font-body text-on-surface-variant">Do not upscale smaller images</span>
+              </label>
+
+              <!-- Target Format -->
+              <div>
+                <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">Target Format</label>
+                <select id="formatSelect" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-2.5 px-3.5 rounded-lg border border-outline-variant/30 focus:border-primary outline-none">
+                  <option value="keep">Keep original format</option>
+                  <option value="jpeg">JPEG (Universal Compatibility)</option>
+                  <option value="png">PNG (Lossless Alpha)</option>
+                  <option value="webp">WebP (High Efficiency)</option>
+                </select>
+              </div>
+
+              <!-- Quality Slider -->
+              <div id="qualityField">
+                <div class="flex justify-between items-end mb-2">
+                  <label class="block text-xs font-label uppercase tracking-widest text-outline">Output Quality</label>
+                  <span id="qualityValue" class="text-sm font-headline text-primary font-bold">85%</span>
+                </div>
+                <input id="qualityInput" class="w-full h-1.5 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary" max="100" min="1" type="range" value="85"/>
+                <p class="text-[11px] font-body text-outline mt-1.5">Optimal balance for editorial publication.</p>
+              </div>
+
+              <!-- Background & Suffix -->
+              <div class="space-y-3 pt-2 border-t border-surface-container">
+                <label id="backgroundField" class="flex items-center justify-between text-xs font-label text-on-surface">
+                  <span>JPEG Background Fill</span>
+                  <input id="backgroundInput" type="color" value="#ffffff" class="w-8 h-8 rounded border-none cursor-pointer bg-transparent" />
+                </label>
+
+                <div class="flex flex-col gap-1">
+                  <label class="text-xs font-label uppercase tracking-widest text-outline">Filename Suffix</label>
+                  <input id="suffixInput" class="w-full bg-surface-container-low text-on-surface font-mono text-xs py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none" type="text" placeholder="e.g. -web" />
+                </div>
+
+                <label class="flex items-start gap-2 cursor-pointer pt-1">
+                  <input id="examUploadInput" type="checkbox" class="accent-primary w-3.5 h-3.5 mt-0.5 rounded-sm" />
+                  <span class="text-xs font-body text-on-surface-variant leading-relaxed">
+                    Govt / Exam Standard: JPEG files, original names, flat output
+                  </span>
+                </label>
+              </div>
+
+            </div>
+
+            <!-- Primary Action Button -->
+            <button id="downloadZipButton" disabled class="w-full mt-8 py-4 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 group disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" type="button">
+              <span>Process Batch</span>
+              <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform text-[20px]">arrow_forward</span>
+            </button>
+          </div>
+
+          <!-- Curator's Note -->
+          <div class="bg-surface-container p-6 rounded-2xl border-l-4 border-tertiary">
+            <div class="flex gap-4">
+              <span class="material-symbols-outlined text-tertiary mt-0.5 text-[22px]">lightbulb</span>
+              <div>
+                <h4 class="text-sm font-headline font-bold text-on-surface mb-1">Curator's Note</h4>
+                <p class="text-xs font-body text-on-surface-variant leading-relaxed">
+                  For archival preservation, all batch conversions run locally in your browser memory with zero server data retention.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Folder Upload Progress / Completion Modal -->
+  <div id="uploadModal" class="fixed inset-0 z-[99999] items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity duration-200" style="display: none;" aria-modal="true" role="dialog">
+    <div class="bg-surface-container-lowest border border-outline-variant/30 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative overflow-hidden">
+      
+      <!-- Uploading State -->
+      <div id="uploadModalProgressState" style="display: block;">
+        <div class="flex items-center gap-3.5 mb-5">
+          <div class="w-11 h-11 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-2xl animate-spin">progress_activity</span>
+          </div>
+          <div>
+            <h3 class="text-lg font-headline font-bold text-on-surface">Uploading Files...</h3>
+            <p id="uploadModalStatus" class="text-xs font-body text-on-surface-variant">Scanning folder and preparing files...</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 mb-2">
+          <div class="flex justify-between items-center text-xs font-mono">
+            <span id="uploadModalCount" class="text-on-surface font-semibold">0 / 0 files</span>
+            <span id="uploadModalPercent" class="text-primary font-bold">0%</span>
+          </div>
+          <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+            <div id="uploadModalBar" class="bg-gradient-to-r from-primary to-primary-container h-full transition-all duration-150 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div id="uploadModalSuccessState" style="display: none;" class="text-center py-2">
+        <div class="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+          <span class="material-symbols-outlined text-3xl">check_circle</span>
+        </div>
+        <h3 class="text-xl font-headline font-bold text-on-surface mb-1">Upload Completed Successfully</h3>
+        <p id="uploadModalSuccessMsg" class="text-sm font-body text-on-surface-variant mb-6">
+          0 files uploaded successfully.
+        </p>
+        <button id="uploadModalDoneBtn" type="button" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer">
+          Continue to Resize
+        </button>
+      </div>
+
+      <!-- Error State -->
+      <div id="uploadModalErrorState" style="display: none;" class="text-center py-2">
+        <div class="w-14 h-14 rounded-full bg-red-500/10 text-red-600 border border-red-500/20 flex items-center justify-center mx-auto mb-4">
+          <span class="material-symbols-outlined text-3xl">error</span>
+        </div>
+        <h3 class="text-xl font-headline font-bold text-on-surface mb-1">Upload Failed</h3>
+        <p id="uploadModalErrorMsg" class="text-sm font-body text-red-600/90 mb-6">
+          An error occurred while uploading files.
+        </p>
+        <button id="uploadModalCloseBtn" type="button" class="w-full py-3 rounded-xl bg-surface-container-high text-on-surface font-headline font-bold text-sm hover:bg-surface-container-highest transition-all cursor-pointer">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Editorial Footer -->
+  <footer class="w-full bg-surface-container-low py-16 mt-20 border-t border-outline-variant/20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-12">
+        <div class="max-w-xs">
+          <div class="text-xl font-headline font-bold text-primary mb-4">YK Photo Resize</div>
+          <p class="text-on-surface-variant text-sm leading-relaxed">The digital curator for the modern visual scholar. Precision batch image processing.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Tools</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/workspace">Workstation</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/bulk-resizer">Bulk Resizer 2.0</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/photo-matcher">Photo Matcher</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/features">Features</a>
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Legal & About</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/about-us">About Us</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/privacy-policy">Privacy Policy</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/faq">FAQ</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-outline/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center text-[12px] font-label text-outline uppercase tracking-wider gap-4">
+        <span>© 2026 YK Photo Resize. All Rights Reserved.</span>
+        <span>Developer: Yash Khade • yashkhade969@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.min.js"></script>
+  
+  <script src="./app.js?v=20261027b"></script>
+  <script src="./assets/site-controls-client.js?v=20261027b"></script>
+  <script src="./assets/pwa-install.js?v=20261027b"></script>
+</body>
+</html>

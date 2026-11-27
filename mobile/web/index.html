@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bulk Image Resize Free | Resize Images Without Losing Quality | YK Photo Resize</title>
+    <meta
+      name="description"
+      content="Bulk image resize free with YK Photo Resize. Resize images without losing quality, compress images fast online, import ZIP files, and export one polished batch."
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="theme-color" content="#edf6ff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="YK Resize" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="yk-backend-url" content="" />
+    <script>
+      (function () {
+        try {
+          const storedTheme = localStorage.getItem("yk-theme");
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const nextTheme = storedTheme || (prefersDark ? "dark" : "light");
+          document.documentElement.dataset.theme = nextTheme;
+        } catch (error) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="canonical" href="https://ykphotoresize.in/" />
+    <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+    <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/pwa-icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./assets/pwa-icon-512.png" />
+    <meta property="og:title" content="Bulk Image Resize Free | YK Photo Resize" />
+    <meta
+      property="og:description"
+      content="Resize images without losing quality, compress images fast online, and process bulk image batches directly in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ykphotoresize.in/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Bulk Image Resize Free | YK Photo Resize" />
+    <meta
+      name="twitter:description"
+      content="Bulk image resize free, resize images without losing quality, and compress images fast online with YK Photo Resize."
+    />
+    <link rel="manifest" href="./site.webmanifest" />
+    <script>
+      window.si =
+        window.si ||
+        function () {
+          (window.siq = window.siq || []).push(arguments);
+        };
+    </script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ["Space Grotesk", "sans-serif"],
+              sans: ["IBM Plex Sans", "sans-serif"],
+            },
+            boxShadow: {
+              glow: "0 32px 90px rgba(0, 0, 0, 0.38)",
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "YK Photo Resize",
+            "url": "https://ykphotoresize.in/",
+            "description": "Bulk image resizer for exam photos, forms, and web assets that works directly in the browser."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "YK Photo Resize",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web",
+            "url": "https://ykphotoresize.in/",
+            "description": "Resize multiple images, import ZIP archives, and export the finished batch as a ZIP file for exam forms, applications, and websites."
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="ambient ambient-one" aria-hidden="true"></div>
+      <div class="ambient ambient-two" aria-hidden="true"></div>
+      <div class="ambient ambient-three" aria-hidden="true"></div>
+
+      <header class="section-topbar glass-panel">
+        <a class="section-brand" href="/">
+          <span class="section-brand-mark">YK</span>
+          <span class="section-brand-copy">
+            <strong>YK Photo Resize</strong>
+            <span id="siteTagline">Fast bulk image resizer</span>
+          </span>
+        </a>
+
+        <nav class="section-nav" aria-label="Primary">
+          <a href="#workspace">Workspace</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="section-topbar-actions">
+          <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+            <span class="theme-toggle-track" aria-hidden="true">
+              <span class="theme-toggle-thumb"></span>
+            </span>
+            <span id="themeToggleLabel">Dark mode</span>
+          </button>
+          <a id="topbarCtaLabel" class="section-topbar-cta" href="#dropZone">Open resize tool</a>
+        </div>
+      </header>
+
+      <section class="hero-shell glass-panel">
+        <div class="hero-shell-glow hero-shell-glow-a" aria-hidden="true"></div>
+        <div class="hero-shell-glow hero-shell-glow-b" aria-hidden="true"></div>
+
+        <div class="hero-layout">
+          <div class="hero-copy-block">
+            <span id="heroKicker" class="hero-kicker">Fast, simple batch resizing</span>
+            <h1 id="heroTitle" class="hero-title">Resize many photos in one clean, easy workspace.</h1>
+            <p id="heroSummary" class="hero-summary">
+              Resize images, keep file names tidy, and export one ready-to-use ZIP without feeling lost in a busy interface.
+            </p>
+
+            <article class="hero-trust-banner" aria-label="Privacy and security notice">
+              <span class="hero-trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img" focusable="false">
+                  <path
+                    d="M12 2.5 4.5 5.7v5.8c0 5.3 3.2 9.9 7.5 11.5 4.3-1.6 7.5-6.2 7.5-11.5V5.7L12 2.5Zm0 2.2 5.5 2.3v4.5c0 4.2-2.4 8-5.5 9.4-3.1-1.4-5.5-5.2-5.5-9.4V7l5.5-2.3Zm-1 4.3H9.3v4h-2.2v1.8H11v2.6h2v-2.6h3.1V13H13V9h-2Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>
+              <p>
+                <strong>100% Private &amp; Secure:</strong> Your photos never leave your device. All processing happens locally in your browser.
+              </p>
+            </article>
+
+            <div class="hero-chip-row">
+              <span id="heroChip1">Bulk resize</span>
+              <span id="heroChip2">ZIP import</span>
+              <span id="heroChip3">Keep file names</span>
+              <span id="heroChip4">Works on mobile</span>
+            </div>
+
+            <div class="hero-action-row">
+              <a id="heroPrimaryCtaLabel" class="hero-button hero-button-primary" href="#dropZone">Start resizing now</a>
+              <a id="heroSecondaryCtaLabel" class="hero-button hero-button-secondary" href="#workspace">Go to workspace</a>
+            </div>
+
+            <div class="hero-micro-grid">
+              <article class="hero-micro-card">
+                <span id="heroMicroLabel1">Built for</span>
+                <strong id="heroMicroValue1">Exam photos, form uploads, and everyday bulk jobs</strong>
+              </article>
+              <article class="hero-micro-card">
+                <span id="heroMicroLabel2">Flow</span>
+                <strong id="heroMicroValue2">Upload, adjust once, and export without extra steps</strong>
+              </article>
+              <article class="hero-micro-card">
+                <span id="heroMicroLabel3">Output</span>
+                <strong id="heroMicroValue3">One ZIP download with your original file names kept</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="hero-visual-block">
+            <figure class="hero-art-shell">
+              <img
+                class="hero-art-image"
+                src="./assets/hero-glass-workspace.svg"
+                alt="Illustration of a premium glassmorphism photo resize dashboard with analytics cards and batch export panels"
+              />
+            </figure>
+
+            <div class="hero-art-card hero-art-card-top">
+              <span id="heroArtLabel1">Fast setup</span>
+              <strong id="heroArtValue1">Open a folder or ZIP, choose your settings, and download one finished batch.</strong>
+            </div>
+
+            <div class="hero-art-card hero-art-card-bottom">
+              <span id="heroArtLabel2">Clear layout</span>
+              <strong id="heroArtValue2">Everything important stays visible so the process feels calm from start to finish.</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main id="workspace" class="workspace">
+        <section class="workspace-intro workspace-intro-refined">
+          <article class="workspace-step glass-panel">
+            <span class="workspace-step-number">01</span>
+            <div>
+              <h2 id="stepTitle1">Add your photos</h2>
+              <p id="stepBody1">Choose images, a folder, or a ZIP and see them appear right away.</p>
+            </div>
+          </article>
+          <article class="workspace-step glass-panel">
+            <span class="workspace-step-number">02</span>
+            <div>
+              <h2 id="stepTitle2">Pick one resize rule</h2>
+              <p id="stepBody2">Set the size, format, and quality once for the whole batch.</p>
+            </div>
+          </article>
+          <article class="workspace-step glass-panel">
+            <span class="workspace-step-number">03</span>
+            <div>
+              <h2 id="stepTitle3">Download the finished ZIP</h2>
+              <p id="stepBody3">Check the batch summary and export everything in one go.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel upload-panel glass-panel">
+          <div class="upload-shell">
+            <div class="upload-copy">
+              <p class="panel-kicker">Upload center</p>
+              <h2>Start with your batch</h2>
+              <p>
+                Add files, folders, or a ZIP archive and keep moving without waiting through a complicated setup.
+              </p>
+            </div>
+            <div class="upload-meta">
+              <div class="meta-pill">
+                <strong>Input support</strong>
+                <span>JPEG, PNG, WebP, ZIP</span>
+              </div>
+              <div class="meta-pill">
+                <strong>Instant queue</strong>
+                <span>Images show up immediately in the workspace</span>
+              </div>
+              <div class="meta-pill">
+                <strong>Best for</strong>
+                <span>Exam photos, job forms, and fast repeated uploads</span>
+              </div>
+              <div class="meta-pill" id="backendModePill">
+                <strong>Processing mode</strong>
+                <span id="backendModeText">Browser resize mode</span>
+              </div>
+            </div>
+          </div>
+          <div class="upload-comfort">
+            <span>Simple flow</span>
+            <p>Drop files in, adjust the batch once, and export when ready.</p>
+          </div>
+          <div id="dropZone" class="drop-zone" tabindex="0" aria-label="Drop images here">
+            <div class="drop-zone-inner">
+              <div class="drop-icon" aria-hidden="true"></div>
+              <p class="drop-title">Drop images here</p>
+              <p class="drop-subtitle">Choose images, a folder, or a ZIP archive from your computer.</p>
+              <div class="drop-actions">
+                <label class="button button-primary">
+                  <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,.zip,application/zip" multiple hidden />
+                  Choose Images
+                </label>
+                <label class="button button-secondary">
+                  <input id="zipInput" type="file" accept=".zip,application/zip" hidden />
+                  Choose ZIP
+                </label>
+                <label class="button button-secondary">
+                  <input
+                    id="folderInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    webkitdirectory
+                    directory
+                    multiple
+                    hidden
+                  />
+                  Choose Folder
+                </label>
+              </div>
+              <p class="drop-note">
+                ZIPs like <code>Laboratory Assistant.zip</code> can be opened directly. If one does not open in your
+                browser, extract it once and use <strong>Choose Folder</strong>.
+              </p>
+              <p class="drop-hint">Your files show up right away so the batch feels ready from the start.</p>
+            </div>
+          </div>
+
+          <div id="messageBar" class="message-bar hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="grid">
+          <section class="panel controls-panel glass-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Batch controls</p>
+                <h2>Resize settings</h2>
+                <p class="panel-subcopy">Everything important stays in one place, so changing the batch feels quick and straightforward.</p>
+              </div>
+              <button id="clearAllButton" class="text-button" type="button">Clear all</button>
+            </div>
+
+            <div class="control-grid">
+              <label class="field">
+                <span>Resize method</span>
+                <select id="resizeMode">
+                  <option value="percentage">Scale by percentage</option>
+                  <option value="fit">Fit inside width x height</option>
+                  <option value="longest">Set longest side</option>
+                </select>
+              </label>
+
+              <div id="percentageFields" class="field-group">
+                <label class="field">
+                  <span>Percentage</span>
+                  <input id="percentageInput" type="number" min="1" max="400" value="50" />
+                </label>
+              </div>
+
+              <div id="fitFields" class="field-group hidden">
+                <label class="field">
+                  <span>Max width</span>
+                  <input id="maxWidthInput" type="number" min="1" value="1200" />
+                </label>
+                <label class="field">
+                  <span>Max height</span>
+                  <input id="maxHeightInput" type="number" min="1" value="1200" />
+                </label>
+              </div>
+
+              <div id="longestFields" class="field-group hidden">
+                <label class="field">
+                  <span>Longest side</span>
+                  <input id="longestSideInput" type="number" min="1" value="1200" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Output format</span>
+                <select id="formatSelect">
+                  <option value="keep">Keep original format</option>
+                  <option value="jpeg">JPEG</option>
+                  <option value="png">PNG</option>
+                  <option value="webp">WebP</option>
+                </select>
+              </label>
+
+              <label id="qualityField" class="field">
+                <span>Quality <strong id="qualityValue">90</strong></span>
+                <input id="qualityInput" type="range" min="1" max="100" value="90" />
+              </label>
+
+              <label class="field">
+                <span>Filename suffix</span>
+                <input id="suffixInput" type="text" value="" maxlength="40" placeholder="Optional" />
+              </label>
+
+              <label id="backgroundField" class="field">
+                <span>JPEG background</span>
+                <input id="backgroundInput" type="color" value="#ffffff" />
+              </label>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="toggle">
+                <input id="noUpscaleInput" type="checkbox" checked />
+                <span>Do not enlarge smaller images</span>
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button id="downloadZipButton" class="button button-primary" type="button" disabled>
+                Process and Download ZIP
+              </button>
+            </div>
+          </section>
+
+          <section class="panel summary-panel glass-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Batch summary</p>
+                <h2>Before you export</h2>
+                <p class="panel-subcopy">See the batch at a glance before you download the final ZIP.</p>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card">
+                <span>Files loaded</span>
+                <strong id="filesCount">0</strong>
+              </article>
+              <article class="summary-card">
+                <span>Original size</span>
+                <strong id="originalSize">0 B</strong>
+              </article>
+              <article class="summary-card">
+                <span>Estimated output dimensions</span>
+                <strong id="outputHint">Add images to see details</strong>
+              </article>
+              <article class="summary-card">
+                <span>Last export</span>
+                <strong id="lastExport">Nothing exported yet</strong>
+              </article>
+            </div>
+
+            <div class="insight-strip">
+              <div class="insight-card">
+                <span>Good to know</span>
+                <strong>Your batch stays simple: upload, resize, and export without extra clutter.</strong>
+              </div>
+              <div class="insight-card">
+                <span>Large batches</span>
+                <strong>Bigger uploads keep the interface lighter so the batch can move faster.</strong>
+              </div>
+            </div>
+
+            <div class="progress-shell hidden" id="progressShell">
+              <div class="progress-copy">
+                <strong id="progressLabel">Preparing batch...</strong>
+                <span id="progressMeta">0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="panel table-panel glass-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Images</p>
+              <h2>Loaded files</h2>
+              <p class="panel-subcopy">Check the files in your batch and see their current resize status in one place.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Name</th>
+                  <th>Original</th>
+                  <th>Output</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="fileTableBody">
+                <tr class="empty-row">
+                  <td colspan="5">No images added yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="features" class="panel content-panel glass-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Why people like it</p>
+              <h2>A cleaner resize tool for repeat batch work</h2>
+            </div>
+          </div>
+
+          <div class="feature-showcase">
+            <article class="feature-band">
+              <span class="feature-band-label">Made to feel easier</span>
+              <h3>A calmer layout, simpler decisions, and a clearer path from upload to download.</h3>
+              <p>
+                The interface is designed to feel light and comfortable, so users can focus on the batch instead of
+                searching around the page.
+              </p>
+            </article>
+
+            <div class="content-grid">
+              <article class="content-card">
+                <h3>Clear from the first screen</h3>
+                <p>
+                  The first section explains what the tool does, who it helps, and how quickly you can get started.
+                </p>
+              </article>
+
+              <article class="content-card">
+                <h3>Softer, easier layout</h3>
+                <p>
+                  Cards, controls, and file lists are spaced more carefully so the page feels easier to read.
+                </p>
+              </article>
+
+              <article class="content-card">
+                <h3>Built for repeat use</h3>
+                <p>
+                  The workflow stays comfortable even when people come back often for exam photos, forms, or daily upload jobs.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="seo-copy">
+            <h3>Bulk image resizer for exam photos</h3>
+            <p>
+              YK Photo Resize is built for users who need to resize many exam photos, application images, or upload
+              assets together. The workflow is made for repeated batches, not just one-off conversions.
+            </p>
+            <p>
+              If you want a supporting keyword page, the dedicated <a href="/bulk-photos-resize-yk">bulk photos resize yk</a>
+              page is still available. You can also explore <a href="/bulk-image-resize-free">bulk image resize free</a>,
+              <a href="/resize-images-without-losing-quality">resize images without losing quality</a>, and
+              <a href="/compress-images-fast-online">compress images fast online</a> for more focused search pages.
+            </p>
+          </div>
+        </section>
+
+        <section id="faq" class="panel faq-panel glass-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-kicker">Helpful answers</p>
+              <h2>Common questions</h2>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <article class="faq-item">
+              <h3>How do I resize exam photos online in bulk?</h3>
+              <p>
+                Add all your photos together, choose the size rule you want, and export the whole batch as one ZIP. It
+                works well for exam forms, job applications, and repeated photo preparation.
+              </p>
+            </article>
+
+            <article class="faq-item">
+              <h3>Can I resize JPEG photos for forms without changing file names?</h3>
+              <p>
+                Yes. File names stay the same by default, and a suffix is only added if you choose one yourself.
+              </p>
+            </article>
+
+            <article class="faq-item">
+              <h3>Can I resize a ZIP of photos instead of uploading one by one?</h3>
+              <p>
+                Yes. You can open a ZIP, resize the supported images inside it, and download a fresh ZIP when the batch
+                is done. If a ZIP type is not supported by your browser, extract it once and upload the folder instead.
+              </p>
+            </article>
+
+            <article class="faq-item">
+              <h3>Why does the site focus so much on simplicity?</h3>
+              <p>
+                A simpler layout helps people upload faster, understand the batch more easily, and finish the job with
+                less confusion.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p class="footer-note">© 2026 Yash Khade. All rights reserved. yashkhade969@gmail.com</p>
+        <div class="footer-links">
+          <a href="https://ykphotoresize.in/">Home</a>
+          <a href="https://ykphotoresize.in/bulk-photos-resize-yk">Bulk photos resize yk</a>
+          <a href="https://ykphotoresize.in/privacy-policy">Privacy Policy</a>
+          <a href="https://ykphotoresize.in/about-us">About Us</a>
+          <a class="footer-contact" href="tel:9082234689" aria-label="Call 9082234689">Contact</a>
+          <a href="https://ykphotoresize.in/robots.txt">robots.txt</a>
+          <a href="https://ykphotoresize.in/sitemap.xml">sitemap.xml</a>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

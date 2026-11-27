@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy | YK Photo Resize 2.0</title>
+    <meta name="description" content="Privacy Policy for YK Photo Resize covering browser-based image processing, analytics, and contact details." />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <link rel="canonical" href="https://ykphotoresize.in/privacy-policy" />
+    <meta name="theme-color" content="#06070a" />
+    <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+    <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              background: "#0a0c10",
+              surface: "#10131a",
+              "surface-elevated": "#161b24",
+              border: "rgba(255, 255, 255, 0.08)",
+              primary: "#00f0ff",
+              secondary: "#6366f1",
+              emerald: "#10b981",
+              text: "#f1f5f9",
+              "text-secondary": "#94a3b8",
+              "text-muted": "#64748b",
+            },
+            fontFamily: {
+              display: ["Plus Jakarta Sans", "Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+              mono: ["Geist", "JetBrains Mono", "monospace"],
+            },
+            maxWidth: {
+              "container-max": "1280px",
+            }
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./assets/yk-theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="bg-background text-text font-body antialiased min-h-screen flex flex-col">
+    <div class="page-shell min-h-screen flex flex-col">
+      
+      <!-- Futuristic Glass Header -->
+      <header class="fixed top-0 w-full z-50 bg-surface/75 backdrop-blur-xl border-b border-border/80 transition-all duration-300">
+        <div class="h-16 max-w-container-max mx-auto px-6 flex items-center justify-between">
+          <a href="/" class="flex items-center gap-3 no-underline group">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary via-secondary to-accent p-[1px] shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">
+              <div class="w-full h-full bg-surface rounded-[11px] flex items-center justify-center font-display font-extrabold text-sm text-primary">
+                YK
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display font-bold text-sm tracking-tight text-white group-hover:text-primary transition-colors">YK Photo Resize</span>
+              <span class="font-mono text-[9px] text-text-muted tracking-widest uppercase">Ecosystem 2.0</span>
+            </div>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+            <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors no-underline" href="/">Home</a>
+            <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors no-underline" href="/workspace">Workspace</a>
+            <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors no-underline" href="/photo-matcher">Photo Matcher</a>
+            <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors no-underline" href="/features">Features</a>
+            <a class="text-sm font-medium text-text-secondary hover:text-white transition-colors no-underline" href="/faq">FAQ</a>
+          </nav>
+
+          <div class="flex items-center gap-3">
+            <div id="navAuthShell" class="flex items-center gap-3">
+              <a href="/login" class="text-xs font-medium text-text-secondary hover:text-primary transition-colors no-underline px-3 py-1.5 rounded-lg hover:bg-white/5">Login</a>
+              <a href="/signup" class="yk-btn-primary !py-1.5 !px-3.5 !text-xs !rounded-lg">Sign Up</a>
+            </div>
+            <button id="mobileMenuToggleBtn" onclick="const m=document.getElementById('mobileNavDrawer'); if(m){ m.classList.toggle('hidden'); }" class="md:hidden p-2 rounded-lg text-text-secondary hover:bg-surface-elevated transition-colors" type="button" aria-label="Toggle Navigation Menu">
+              <span class="material-symbols-outlined text-[24px]">menu</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <main class="w-full pt-16 flex-1 py-16 px-6">
+        <div class="max-w-3xl mx-auto">
+          <div class="yk-glass-elevated p-8 sm:p-12 rounded-2xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-elevated border border-emerald/30 mb-6 text-xs font-semibold text-emerald">
+              <span class="material-symbols-outlined text-sm">lock</span>
+              <span>Zero-Knowledge Data Policy</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white mb-2 tracking-tight">
+              Privacy Policy
+            </h1>
+            <p class="text-xs text-text-muted mb-8">Last updated: April 2, 2026</p>
+
+            <div class="space-y-6 text-sm sm:text-base text-text-secondary leading-relaxed">
+              <p>
+                YK Photo Resize is designed to resize images directly in your browser. For normal use of the resize tool, your uploaded images are processed on your device and are not intentionally uploaded to our server as part of the resizing workflow.
+              </p>
+
+              <h3 class="text-lg font-bold text-white mt-8">1. Image processing</h3>
+              <p>
+                When you choose files, folders, or ZIP archives in the resize tool, the image resizing process runs in your browser. The files stay on your device unless you separately choose to share them with someone else.
+              </p>
+
+              <h3 class="text-lg font-bold text-white mt-8">2. Website analytics</h3>
+              <p>
+                This website may use Vercel Analytics and Vercel Speed Insights to understand traffic, page performance, and overall site reliability. These services may collect technical information such as page visits, device type, browser data, and performance metrics.
+              </p>
+
+              <h3 class="text-lg font-bold text-white mt-8">3. Contact information</h3>
+              <p>
+                If you contact us directly by phone or email, we may use the information you share only to respond to your message, support request, or business inquiry.
+              </p>
+
+              <h3 class="text-lg font-bold text-white mt-8">4. Cookies and third-party services</h3>
+              <p>
+                The website may use standard browser storage, temporary local processing, or third-party hosting and analytics services required to operate the site. We do not claim to collect or sell your uploaded image files as part of the core resizing workflow.
+              </p>
+
+              <h3 class="text-lg font-bold text-white mt-8">5. Policy updates</h3>
+              <p>
+                This policy may be updated when the website, hosting setup, analytics configuration, or product features change. The latest version will always be shown on this page.
+              </p>
+
+              <h3 class="text-lg font-bold text-white mt-8">6. Contact</h3>
+              <div class="p-4 rounded-xl bg-surface border border-border space-y-2 text-sm font-mono">
+                <div>Name: Yash Khade</div>
+                <div>Email: <a class="text-primary hover:underline" href="mailto:yashkhade969@gmail.com">yashkhade969@gmail.com</a></div>
+                <div>Phone: <a class="text-primary hover:underline" href="tel:9082234689">9082234689</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Unified Footer -->
+      <footer class="w-full bg-surface-elevated/80 border-t border-border py-8 mt-auto">
+        <div class="max-w-container-max mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-text-secondary">
+          <p>© 2026 Yash Khade. All rights reserved. yashkhade969@gmail.com</p>
+          <div class="flex flex-wrap gap-4">
+            <a href="/" class="hover:text-primary transition-colors no-underline">Home</a>
+            <a href="/workspace" class="hover:text-primary transition-colors no-underline">Workspace</a>
+            <a href="/features" class="hover:text-primary transition-colors no-underline">Features</a>
+            <a href="/faq" class="hover:text-primary transition-colors no-underline">FAQ</a>
+            <a href="/privacy-policy" class="hover:text-primary transition-colors no-underline">Privacy Policy</a>
+            <a href="/about-us" class="hover:text-primary transition-colors no-underline">About Us</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script src="./assets/yk-ui-components.js"></script>
+    <script src="./auth-client.js"></script>
+  </body>
+</html>

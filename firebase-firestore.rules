@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for Role-Based Access Control (RBAC)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isUserActive() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getUserData().status == "active";
+    }
+
+    function hasRole(role) {
+      return isUserActive() && getUserData().role == role;
+    }
+
+    function isSuperAdmin() {
+      return hasRole("super_admin");
+    }
+
+    function isAdminOrAbove() {
+      return isSuperAdmin() || hasRole("admin");
+    }
+
+    function isManagerOrAbove() {
+      return isAdminOrAbove() || hasRole("manager");
+    }
+
+    function isStaffOrAbove() {
+      return isManagerOrAbove() || hasRole("staff");
+    }
+
+    // User Management Rules (users/{uid})
+    match /users/{userId} {
+      // Users can read their own profile; Super Admin and Admin can read all users
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdminOrAbove());
+      
+      // Allow initial user creation if document does not exist yet
+      allow create: if isAuthenticated();
+      
+      // Only Super Admin can update user roles, status, or delete user documents
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // Site Controls Rules
+    match /admin/siteControl {
+      allow read: if true; // Public website needs to read maintenance status
+      allow write: if isAdminOrAbove();
+    }
+
+    match /admin/{doc=**} {
+      allow read, write: if isAdminOrAbove();
+    }
+
+    // Content Uploads Rules
+    match /contentUploads/{doc=**} {
+      allow read: if isStaffOrAbove() || (resource != null && resource.data.status == "approved");
+      allow write: if isStaffOrAbove();
+    }
+
+    // Immutable Audit Logs Rules
+    match /adminAudit/{doc=**} {
+      allow read: if isSuperAdmin();
+      allow create: if isAuthenticated();
+      allow update, delete: if false; // Audit logs cannot be modified or erased
+    }
+
+    // Telemetry & Site Events Rules
+    match /siteEvents/{doc=**} {
+      allow read: if isManagerOrAbove();
+      allow create: if true;
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /siteLiveSessions/{doc=**} {
+      allow read: if isManagerOrAbove();
+      allow create, update: if true;
+      allow delete: if isSuperAdmin();
+    }
+  }
+}

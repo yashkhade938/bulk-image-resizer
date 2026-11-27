@@ -1,0 +1,37 @@
+[
+  {
+    "session_id": "sess_1788238683649_odvzdn6",
+    "user_id": "usr_1786357112679_t8yuh",
+    "created_at": "2026-09-01T04:58:03.649Z",
+    "expires_at": "2026-09-08T04:58:03.649Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "sess_1788238227245_vz4xq10",
+    "user_id": "usr_1786357112679_t8yuh",
+    "created_at": "2026-09-01T04:50:27.245Z",
+    "expires_at": "2026-09-08T04:50:27.245Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "sess_1788238096234_4elji4x",
+    "user_id": "usr_1786357112679_t8yuh",
+    "created_at": "2026-09-01T04:48:16.234Z",
+    "expires_at": "2026-09-08T04:48:16.234Z",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "session_id": "sess_1786966617606_4r8tn3g",
+    "user_id": "usr_1786966617436_jwv7o",
+    "created_at": "2026-08-17T11:36:57.606Z",
+    "expires_at": "2026-08-24T11:36:57.606Z",
+    "ip_address": "::1"
+  },
+  {
+    "session_id": "sess_1786623209308_codg1oe",
+    "user_id": "usr_1786623209154_d2vfn",
+    "created_at": "2026-08-13T12:13:29.308Z",
+    "expires_at": "2026-08-20T12:13:29.308Z",
+    "ip_address": "::1"
+  }
+]

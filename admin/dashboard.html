@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>YK Photo Resize | Admin Dashboard</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/yk-theme.css">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background": "#09090b",
+            "surface": "#121215",
+            "surface-container-lowest": "#18181b",
+            "surface-container-low": "#1f1f23",
+            "surface-container": "#27272a",
+            "surface-container-high": "#3f3f46",
+            "surface-container-highest": "#52525b",
+            "on-background": "#f4f4f5",
+            "on-surface": "#f4f4f5",
+            "on-surface-variant": "#a1a1aa",
+            "primary": "#ffffff",
+            "on-primary": "#09090b",
+            "secondary": "#00e5ff",
+            "secondary-container": "#00b0ca",
+            "on-secondary-container": "#ffffff",
+            "outline-variant": "#27272a",
+            "error": "#ef4444"
+          },
+          fontFamily: {
+            body: ["Inter", "sans-serif"],
+            mono: ["Geist", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+    }
+    .sidebar-item {
+      position: relative;
+      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sidebar-item:hover .material-symbols-outlined {
+      transform: scale(1.08);
+      transition: transform 150ms ease-out;
+    }
+    .nav-link.active {
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0.04) 100%);
+      color: #ffffff !important;
+      border-left: 3px solid #818cf8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .nav-link.active .material-symbols-outlined {
+      color: #a5b4fc !important;
+    }
+    .glass-header {
+      background: rgba(13, 21, 22, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    table th, table td {
+      vertical-align: middle;
+    }
+  </style>
+  <style id="yk-auth-guard">
+    body > :not(#authLoadingScreen) { display: none !important; }
+  </style>
+</head>
+<body class="bg-background font-body text-on-background min-h-screen flex flex-col antialiased">
+
+  <!-- Admin Authentication Gating Loading Screen (State 1) -->
+  <div id="authLoadingScreen" class="fixed inset-0 z-[99999] bg-background flex flex-col items-center justify-center gap-4 transition-opacity duration-200">
+    <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg animate-pulse">
+      <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+    </div>
+    <div class="flex items-center gap-2 text-on-surface font-mono font-semibold text-sm">
+      <span>Verifying Admin Credentials</span>
+      <span class="inline-flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.4s]"></span>
+      </span>
+    </div>
+    <p class="text-xs font-mono text-on-surface-variant">Connecting to security enclave...</p>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between transition-all duration-300">
+    <div>
+      <!-- Brand Logo Header -->
+      <div class="h-20 px-6 flex items-center gap-3 border-b border-outline-variant">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-secondary to-indigo-500 text-white font-extrabold flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20">
+          YK
+        </div>
+        <div class="flex flex-col">
+          <span class="font-bold text-sm tracking-tight text-on-surface uppercase">YK Photo Resize</span>
+          <span class="text-[10px] text-on-surface-variant font-mono uppercase tracking-wider">Admin System v2.4</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="px-3 space-y-1.5 py-4 text-xs font-sans">
+        <button data-view-target="overview" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-indigo-400">grid_view</span>
+          <span class="font-medium text-xs">Overview</span>
+        </button>
+
+        <button data-view-target="adminUsers" class="nav-link sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-red-400">admin_panel_settings</span>
+            <span class="font-medium text-xs">Admin Users</span>
+          </div>
+          <span class="text-[9px] font-mono font-bold bg-red-500/15 text-red-300 px-2 py-0.5 rounded-full border border-red-500/20">RBAC</span>
+        </button>
+
+        <button data-view-target="websiteUsers" class="nav-link sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-indigo-400">group</span>
+            <span class="font-medium text-xs">Website Users</span>
+          </div>
+          <span class="text-[9px] font-mono font-bold bg-secondary/15 text-indigo-300 px-2 py-0.5 rounded-full border border-secondary/20">Public</span>
+        </button>
+
+        <button data-view-target="analytics" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-emerald-400">bar_chart</span>
+          <span class="font-medium text-xs">Realtime Analytics</span>
+        </button>
+
+        <button data-view-target="siteControls" class="nav-link sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-amber-400">tune</span>
+            <span class="font-medium text-xs">Site Controls</span>
+          </div>
+          <span class="text-[9px] font-mono font-bold bg-amber-500/15 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/20">Live</span>
+        </button>
+
+        <button data-view-target="contentManager" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-sky-400">cloud_upload</span>
+          <span class="font-medium text-xs">Content Manager</span>
+        </button>
+
+        <button data-view-target="processingMonitor" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-purple-400">sync</span>
+          <span class="font-medium text-xs">Processing Queue</span>
+        </button>
+
+        <a href="/admin/bulk-resizer" id="bulkResizerSidebarLink" class="sidebar-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300 transition-all text-left border border-cyan-500/30 bg-cyan-500/10 no-underline cursor-pointer">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px] text-cyan-400">dynamic_feed</span>
+            <span class="font-bold text-xs">Bulk Resizer 2.0</span>
+          </div>
+          <span class="text-[9px] font-mono font-bold bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full border border-cyan-500/30">Dedicated</span>
+        </a>
+
+        <button data-view-target="accessTokens" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-yellow-400">key</span>
+          <span class="font-medium text-xs">Security & Tokens</span>
+        </button>
+
+        <button data-view-target="activityTimeline" class="nav-link sidebar-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all text-left">
+          <span class="material-symbols-outlined text-[20px] text-slate-400">history</span>
+          <span class="font-medium text-xs">Activity Logs</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-outline-variant">
+      <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant/50 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs font-mono text-on-surface-variant">System Online</span>
+        </div>
+        <span class="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">Neon DB</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Header & Content Area -->
+  <div class="pl-72 flex flex-col min-h-screen">
+
+    <!-- Top Fixed Header -->
+    <header class="fixed top-0 left-72 right-0 h-20 glass-header border-b border-outline-variant z-40 px-8 flex items-center justify-between">
+      
+      <div class="flex items-center gap-3">
+        <!-- Global Search Bar Button -->
+        <button id="globalSearchBtn" type="button" class="flex items-center gap-3 bg-surface-container-low rounded-full px-5 py-2 border border-outline-variant w-64 md:w-80 hover:border-secondary hover:ring-1 hover:ring-secondary transition-all cursor-pointer text-on-surface-variant text-left group">
+          <span class="material-symbols-outlined text-sm text-on-surface-variant group-hover:text-secondary transition-colors">search</span>
+          <span class="text-xs font-mono flex-1 text-on-surface-variant group-hover:text-on-surface transition-colors">Global Search...</span>
+          <span class="text-[10px] font-mono bg-surface-container px-2 py-0.5 rounded border border-outline-variant text-on-surface-variant group-hover:border-secondary/50">⌘ K</span>
+        </button>
+
+        <!-- Dedicated Bulk Resizer 2.0 Header Direct Link -->
+        <a href="/admin/bulk-resizer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 text-xs font-mono font-bold transition-all no-underline shadow-sm">
+          <span class="material-symbols-outlined text-[16px] text-cyan-400">dynamic_feed</span>
+          <span>Bulk Resizer 2.0</span>
+          <span class="px-1.5 py-0.2 rounded text-[9px] bg-cyan-500 text-black font-bold uppercase">Open</span>
+        </a>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="flex items-center gap-4 relative">
+        <!-- Live Alert / Notification Button & Dropdown -->
+        <div class="relative">
+          <button id="notificationBtn" class="relative p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors" title="Notifications">
+            <span class="material-symbols-outlined text-xl">notifications</span>
+            <span id="notificationBadgeCount" class="hidden absolute top-1 right-1 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full font-mono min-w-[18px] text-center shadow-sm">0</span>
+          </button>
+
+          <!-- Notification Dropdown Panel -->
+          <div id="notificationDropdown" class="hidden absolute right-0 mt-3 w-80 md:w-96 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden text-xs">
+            <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-base">notifications</span>
+                <span class="font-bold text-on-surface">Notifications</span>
+                <span id="unreadCountBadge" class="px-2 py-0.5 bg-secondary/20 text-indigo-300 font-mono text-[10px] rounded-full font-semibold">0 unread</span>
+              </div>
+              <button id="markAllNotificationsReadBtn" class="text-[11px] text-secondary hover:underline font-medium">
+                Mark all read
+              </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="notificationList" class="max-h-80 overflow-y-auto divide-y divide-outline-variant/30">
+              <div id="notificationLoadingState" class="p-6 text-center text-on-surface-variant italic">Loading notifications...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Help & Documentation Button & Dropdown -->
+        <div class="relative">
+          <button id="helpBtn" class="relative p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors cursor-pointer" title="Help & System Reference">
+            <span class="material-symbols-outlined text-xl">help</span>
+          </button>
+
+          <!-- Help Dropdown Panel -->
+          <div id="helpDropdown" class="hidden absolute right-0 mt-3 w-80 md:w-96 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden text-xs">
+            <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-base">help_center</span>
+                <span class="font-bold text-on-surface">Admin Help & Reference</span>
+              </div>
+              <span class="px-2 py-0.5 bg-secondary/20 text-indigo-300 font-mono text-[10px] rounded-full font-semibold">Docs v2.4</span>
+            </div>
+
+            <!-- Help Content List Container -->
+            <div class="max-h-80 overflow-y-auto divide-y divide-outline-variant/30 text-left">
+              <!-- Item 1: Global Search -->
+              <div class="p-3.5 hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-2 font-semibold text-on-surface mb-1">
+                  <span class="material-symbols-outlined text-secondary text-sm">search</span>
+                  <span>Global Search</span>
+                  <span class="ml-auto text-[10px] font-mono bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant text-on-surface-variant">⌘ K</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Press ⌘K or click Global Search in header to quickly find users, jobs, files, and audit logs.</p>
+              </div>
+
+              <!-- Item 2: User Roles & RBAC -->
+              <div class="p-3.5 hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-2 font-semibold text-on-surface mb-1">
+                  <span class="material-symbols-outlined text-emerald-400 text-sm">shield_person</span>
+                  <span>Role-Based Access (RBAC)</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Super Admins manage all settings and accounts; Admins manage users and content; Managers/Staff have view-only access.</p>
+              </div>
+
+              <!-- Item 3: Site Controls & Switches -->
+              <div class="p-3.5 hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-2 font-semibold text-on-surface mb-1">
+                  <span class="material-symbols-outlined text-amber-400 text-sm">tune</span>
+                  <span>Live Site Controls</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">Toggle Maintenance Mode, enable/disable Photo Matcher, or adjust rate limits in the Site Controls tab.</p>
+              </div>
+
+              <!-- Item 4: Processing Monitor -->
+              <div class="p-3.5 hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-2 font-semibold text-on-surface mb-1">
+                  <span class="material-symbols-outlined text-indigo-400 text-sm">browse_activity</span>
+                  <span>Telemetry & Queue Health</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed">View real-time batch resizing speed, active worker threads, and memory consumption under Processing Monitor.</p>
+              </div>
+            </div>
+
+            <!-- Footer Quick Links -->
+            <div class="p-3 bg-surface-container-low border-t border-outline-variant flex items-center justify-between text-[11px]">
+              <a href="/faq" target="_blank" class="text-secondary hover:underline font-medium inline-flex items-center gap-1 no-underline">
+                <span>Public Documentation</span>
+                <span class="material-symbols-outlined text-xs">open_in_new</span>
+              </a>
+              <span class="text-[10px] font-mono text-on-surface-variant/70">System Online</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Badge -->
+        <div id="profileBadgeContainer" class="flex items-center gap-3 pl-4 border-l border-outline-variant cursor-pointer group" title="Open My Profile">
+          <div class="text-right hidden lg:block">
+            <p id="adminEmail" class="text-xs font-semibold text-on-surface group-hover:text-secondary transition-colors">Loading User...</p>
+            <div class="flex items-center justify-end gap-1.5 mt-0.5">
+              <span id="userRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] uppercase font-mono bg-secondary/20 text-indigo-300">ADMIN</span>
+              <span id="userUidDisplay" class="text-[10px] font-mono text-on-surface-variant/70">ID: --</span>
+            </div>
+          </div>
+
+          <div id="userAvatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-secondary to-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-md group-hover:ring-2 group-hover:ring-secondary transition-all">
+            YK
+          </div>
+
+          <button id="logoutButton" title="Sign Out" onclick="event.stopPropagation();" class="p-2 text-on-surface-variant hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors ml-1">
+            <span class="material-symbols-outlined text-lg">logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Shell -->
+    <main class="flex-1 pt-24 p-8 bg-background">
+      
+      <!-- Top Dynamic Eyebrow Banner -->
+      <div class="flex items-center justify-between mb-8 pb-4 border-b border-outline-variant/40">
+        <div>
+          <span id="pageEyebrow" class="text-xs font-mono uppercase tracking-widest text-secondary font-semibold">Role-Based Access Control</span>
+          <h1 id="pageTitle" class="text-2xl font-bold tracking-tight text-on-surface mt-1">Overview & Live Platform Metrics</h1>
+        </div>
+        
+        <div class="flex items-center gap-3">
+          <a href="/" target="_blank" class="flex items-center gap-2 px-4 py-2 bg-surface-container rounded-lg text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors border border-outline-variant">
+            <span class="material-symbols-outlined text-sm">open_in_new</span>
+            <span>View Main Website</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Feedback Alert Banner -->
+      <div id="authBanner" class="hidden mb-6 p-4 rounded-xl text-xs font-medium border shadow-lg transition-all"></div>
+
+      <!-- SECTION 1: OVERVIEW DASHBOARD -->
+      <section id="overview" data-view="overview" class="admin-view space-y-8">
+        
+        <!-- Header Hero Banner -->
+        <div class="flex items-center justify-between p-8 bg-gradient-to-r from-surface-container-lowest via-surface-container-low to-surface-container rounded-2xl border border-outline-variant shadow-xl relative overflow-hidden">
+          <div class="space-y-2 z-10">
+            <span class="px-3 py-1 bg-secondary/20 text-indigo-300 rounded-full text-xs font-mono uppercase tracking-wider">ykphotoresize.in</span>
+            <h2 class="text-3xl font-bold tracking-tight text-white">YK Photo Resize Admin Dashboard</h2>
+            <p class="text-sm text-on-surface-variant max-w-xl">Live overview of ykphotoresize.in activity, user directory, image processing telemetry, and website controls.</p>
+          </div>
+          <div class="flex items-center gap-3 z-10">
+            <button onclick="loadTelemetry(); loadUsersConsole();" class="flex items-center gap-2 px-4 py-2.5 bg-secondary text-white font-medium text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+              <span class="material-symbols-outlined text-sm">refresh</span>
+              <span>Sync Telemetry</span>
+            </button>
+          </div>
+          <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-secondary/10 rounded-full blur-3xl pointer-events-none"></div>
+        </div>
+
+        <!-- Bulk Resizer 2.0 Dedicated Console Quick Launch Card -->
+        <div class="p-6 bg-gradient-to-r from-cyan-950/40 via-surface-container-low to-blue-950/30 rounded-2xl border border-cyan-500/30 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+          <div class="flex items-center gap-4 z-10">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/10">
+              <span class="material-symbols-outlined text-2xl">dynamic_feed</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-white tracking-tight">Bulk Resizer 2.0 Console</h3>
+                <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-300 rounded-full text-[10px] font-mono font-bold border border-cyan-500/30 uppercase">Dedicated Tool</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-1">Multi-ZIP batch processing console with dedicated jobs queue, ZIP registry, failure diagnostics, analytics, and engine settings.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 z-10 shrink-0">
+            <a href="/admin/bulk-resizer" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs font-mono flex items-center gap-2 transition-all shadow-md shadow-cyan-500/20 no-underline">
+              <span>Open Bulk Resizer Console</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Metric Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-md relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-lg">database</span>
+                <span class="text-xs font-mono uppercase tracking-wider">Total Content</span>
+              </div>
+              <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded text-[10px] font-mono font-semibold">+18.4%</span>
+            </div>
+            <div id="metricContentCount" class="text-3xl font-bold text-on-surface tracking-tight mb-2">0</div>
+            <p class="text-xs text-on-surface-variant">Total uploaded site assets</p>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-md relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-lg">group</span>
+                <span class="text-xs font-mono uppercase tracking-wider">Active Sessions</span>
+              </div>
+              <span class="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 rounded text-[10px] font-mono font-semibold">Live</span>
+            </div>
+            <div id="metricRunningJobs" class="text-3xl font-bold text-on-surface tracking-tight mb-2">0</div>
+            <p class="text-xs text-on-surface-variant">Active backend sessions</p>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-md relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-lg">pending_actions</span>
+                <span class="text-xs font-mono uppercase tracking-wider">Queued Jobs</span>
+              </div>
+              <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded text-[10px] font-mono font-semibold">Optimal</span>
+            </div>
+            <div id="metricQueuedJobs" class="text-3xl font-bold text-on-surface tracking-tight mb-2">0</div>
+            <p class="text-xs text-on-surface-variant">Tasks awaiting execution</p>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant shadow-md relative overflow-hidden group hover:-translate-y-1 transition-transform duration-300">
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-2 text-on-surface-variant">
+                <span class="material-symbols-outlined text-lg">speed</span>
+                <span class="text-xs font-mono uppercase tracking-wider">Avg Speed</span>
+              </div>
+              <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded text-[10px] font-mono font-semibold">Fast</span>
+            </div>
+            <div id="metricAverageSpeed" class="text-3xl font-bold text-on-surface tracking-tight mb-2">120 items/min</div>
+            <p class="text-xs text-on-surface-variant">Average image resize velocity</p>
+          </div>
+        </div>
+
+        <!-- Telemetry & System Activity Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- System Performance Card -->
+          <div class="lg:col-span-2 bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-6">
+            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+              <div>
+                <h3 class="text-lg font-bold text-on-surface">Live System Health</h3>
+                <p class="text-xs text-on-surface-variant">Realtime throughput and resource queue load</p>
+              </div>
+              <span id="systemHealthLabel" class="px-3 py-1 bg-emerald-500/20 text-emerald-300 rounded-full text-xs font-mono font-bold">Healthy</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                <span class="text-xs text-on-surface-variant font-mono uppercase block mb-1">Queue Load</span>
+                <span id="queueLoadLabel" class="text-xl font-bold text-on-surface font-mono">0%</span>
+                <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-2">
+                  <div id="queueLoadFill" class="h-full bg-secondary transition-all" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                <span class="text-xs text-on-surface-variant font-mono uppercase block mb-1">Throughput</span>
+                <span id="throughputNow" class="text-xl font-bold text-on-surface font-mono">120/min</span>
+              </div>
+
+              <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                <span class="text-xs text-on-surface-variant font-mono uppercase block mb-1">Items Processed</span>
+                <span id="processedItemsCount" class="text-xl font-bold text-on-surface font-mono">0</span>
+              </div>
+            </div>
+
+            <!-- SVG Sparkline Chart -->
+            <div class="relative h-44 w-full bg-surface-container-low rounded-xl p-4 overflow-hidden border border-outline-variant/30">
+              <div class="flex justify-between items-center text-xs font-mono text-on-surface-variant mb-2">
+                <span>Realtime Activity Stream</span>
+                <span id="averageProgressLabel" class="text-secondary font-bold">100% Smooth</span>
+              </div>
+              <svg class="w-full h-28 text-secondary opacity-30" preserveAspectRatio="none" viewBox="0 0 800 200">
+                <path d="M0 200 L0 150 Q 50 140, 100 160 T 200 120 T 300 150 T 400 90 T 500 110 T 600 60 T 700 80 T 800 40 L800 200 Z" fill="currentColor"></path>
+              </svg>
+              <svg class="w-full h-28 absolute bottom-4 left-0 text-secondary px-4" preserveAspectRatio="none" viewBox="0 0 800 200">
+                <path d="M0 150 Q 50 140, 100 160 T 200 120 T 300 150 T 400 90 T 500 110 T 600 60 T 700 80 T 800 40" fill="none" stroke="currentColor" stroke-width="4" vector-effect="non-scaling-stroke"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Website Event Stream -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+              <h3 class="text-lg font-bold text-on-surface">Recent Website Events</h3>
+              <span class="text-xs font-mono text-secondary">Live Stream</span>
+            </div>
+            <ul id="siteEventsList" class="space-y-3 max-h-80 overflow-y-auto text-xs">
+              <li class="text-on-surface-variant italic">Loading recent website events...</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2A: ADMIN USERS CONSOLE (ADMIN ACCOUNTS ONLY) -->
+      <section id="adminUsers" data-view="adminUsers" class="admin-view space-y-6 hidden">
+        <!-- Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-red-400 text-2xl">admin_panel_settings</span>
+              <h2 class="text-2xl font-bold tracking-tight text-on-surface">Admin Users</h2>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-1">Manage administrators, super admins, managers, and staff accounts.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="adminConsoleCountBadge" class="px-3.5 py-1 bg-red-500/20 text-red-300 font-mono text-xs rounded-full font-semibold">0 Admin Accounts</span>
+            <button id="createAdminUserBtn" onclick="openCreateAdminModal()" class="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary font-semibold text-xs rounded-xl hover:opacity-90 transition-opacity shadow-lg">
+              <span class="material-symbols-outlined text-sm">person_add</span>
+              <span>Add Admin Account</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Users Table -->
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low text-on-surface-variant font-mono text-[11px] uppercase tracking-wider border-b border-outline-variant">
+                  <th class="p-4 font-semibold">Admin User</th>
+                  <th class="p-4 font-semibold">Email</th>
+                  <th class="p-4 font-semibold">Role</th>
+                  <th class="p-4 font-semibold">Status</th>
+                  <th class="p-4 font-semibold">Last Active</th>
+                  <th class="p-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUserTableBody" class="divide-y divide-outline-variant/40 text-xs">
+                <tr>
+                  <td colspan="6" class="p-8 text-center text-on-surface-variant italic">
+                    <div class="flex items-center justify-center gap-2">
+                      <span class="material-symbols-outlined animate-spin text-primary">sync</span>
+                      <span>Loading admin users from production database...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2B: WEBSITE USERS CONSOLE (NORMAL WEBSITE ACCOUNTS ONLY) -->
+      <section id="websiteUsers" data-view="websiteUsers" class="admin-view space-y-6 hidden">
+        <!-- Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-indigo-400 text-2xl">group</span>
+              <h2 class="text-2xl font-bold tracking-tight text-on-surface">Website Users</h2>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-1">Manage normal users registered through the YK Photo Resizer website.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="userConsoleCountBadge" class="px-3.5 py-1 bg-secondary/20 text-indigo-300 font-mono text-xs rounded-full font-semibold">0 Website Users</span>
+            <button id="createWebsiteUserBtn" onclick="openCreateWebsiteUserModal()" class="flex items-center gap-2 px-4 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+              <span class="material-symbols-outlined text-sm">person_add</span>
+              <span>Add Website User</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Counters Bar -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant flex items-center justify-between">
+            <div>
+              <span class="text-xs text-on-surface-variant font-mono uppercase block">Total Website Users</span>
+              <span id="countViewers" class="text-xl font-bold text-on-surface font-mono">0</span>
+            </div>
+            <span class="px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded text-[10px] font-mono font-bold">Registered</span>
+          </div>
+
+          <div class="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant flex items-center justify-between">
+            <div>
+              <span class="text-xs text-on-surface-variant font-mono uppercase block">Active Website Users</span>
+              <span id="countActiveUsers" class="text-xl font-bold text-emerald-400 font-mono">0</span>
+            </div>
+            <span class="px-2 py-1 bg-emerald-500/20 text-emerald-300 rounded text-[10px] font-mono font-bold">Active</span>
+          </div>
+
+          <div class="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant flex items-center justify-between">
+            <div>
+              <span class="text-xs text-on-surface-variant font-mono uppercase block">Suspended Users</span>
+              <span id="countSuspendedUsers" class="text-xl font-bold text-amber-400 font-mono">0</span>
+            </div>
+            <span class="px-2 py-1 bg-amber-500/20 text-amber-300 rounded text-[10px] font-mono font-bold">Blocked</span>
+          </div>
+
+          <div class="p-4 bg-surface-container-lowest rounded-xl border border-outline-variant flex items-center justify-between">
+            <div>
+              <span class="text-xs text-on-surface-variant font-mono uppercase block">Total Resized Photos</span>
+              <span id="countTotalPhotosProcessed" class="text-xl font-bold text-indigo-300 font-mono">0</span>
+            </div>
+            <span class="px-2 py-1 bg-secondary/20 text-indigo-300 rounded text-[10px] font-mono font-bold">Usage</span>
+          </div>
+        </div>
+
+        <!-- Filter, Search & Sort Bar -->
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="relative w-full md:w-80">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+            <input id="userSearchInput" type="text" placeholder="Search Website Users by Name or Email..." class="w-full bg-surface-container-low border border-outline-variant/50 pl-10 pr-4 py-2 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary transition-all">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <select id="userStatusFilter" class="bg-surface-container-low border border-outline-variant/50 text-xs text-on-surface rounded-xl px-3 py-2 focus:outline-none cursor-pointer">
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="suspended">Suspended</option>
+            </select>
+
+            <select id="userSortSelect" class="bg-surface-container-low border border-outline-variant/50 text-xs text-on-surface rounded-xl px-3 py-2 focus:outline-none cursor-pointer">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="last_active">Last Active</option>
+            </select>
+
+            <button onclick="loadWebsiteUsersConsole()" class="p-2 bg-surface-container hover:bg-surface-container-high rounded-xl text-on-surface-variant hover:text-on-surface transition-colors" title="Refresh User List">
+              <span class="material-symbols-outlined text-sm">refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Website Users Table -->
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low text-on-surface-variant font-mono text-[11px] uppercase tracking-wider border-b border-outline-variant">
+                  <th class="p-4 font-semibold">User</th>
+                  <th class="p-4 font-semibold">Email</th>
+                  <th class="p-4 font-semibold">Status</th>
+                  <th class="p-4 font-semibold">Registration Date</th>
+                  <th class="p-4 font-semibold">Last Active</th>
+                  <th class="p-4 font-semibold">Usage</th>
+                  <th class="p-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="websiteUserTableBody" class="divide-y divide-outline-variant/40 text-xs">
+                <tr>
+                  <td colspan="7" class="p-8 text-center text-on-surface-variant italic">
+                    <div class="flex items-center justify-center gap-2">
+                      <span class="material-symbols-outlined animate-spin text-secondary">sync</span>
+                      <span>Loading website users from production database...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: REALTIME PLATFORM ANALYTICS -->
+      <section id="analytics" data-view="analytics" class="admin-view space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-on-surface">Realtime Platform Analytics</h2>
+            <p class="text-xs text-on-surface-variant mt-1">Live active user sessions, engagement trends, and conversion metrics.</p>
+          </div>
+          <span class="flex items-center gap-2 px-3 py-1 bg-secondary/20 text-indigo-300 rounded-full text-xs font-mono">
+            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+            <span>Live Stream</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4">
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="text-lg font-bold text-on-surface">Active User Sessions</h3>
+                <p class="text-xs text-on-surface-variant">Real-time live concurrent sessions across website & admin.</p>
+              </div>
+              <span id="active-sessions-count" class="text-3xl font-bold font-mono text-secondary">0</span>
+            </div>
+            <div class="h-64 w-full bg-surface-container-low rounded-xl p-4 relative overflow-hidden border border-outline-variant/30 flex items-end">
+              <svg class="w-full h-48 text-secondary opacity-25" preserveAspectRatio="none" viewBox="0 0 800 200">
+                <path d="M0 200 L0 150 Q 50 140, 100 160 T 200 120 T 300 150 T 400 90 T 500 110 T 600 60 T 700 80 T 800 40 L800 200 Z" fill="currentColor"></path>
+              </svg>
+              <svg class="w-full h-48 absolute top-4 left-0 text-secondary px-4" preserveAspectRatio="none" viewBox="0 0 800 200">
+                <path d="M0 150 Q 50 140, 100 160 T 200 120 T 300 150 T 400 90 T 500 110 T 600 60 T 700 80 T 800 40" fill="none" stroke="currentColor" stroke-width="4" vector-effect="non-scaling-stroke"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant space-y-2">
+              <span class="text-xs text-on-surface-variant font-mono uppercase">Total Website Accounts</span>
+              <div id="analyticsWebsiteUsers" class="text-2xl font-bold text-on-surface font-mono">0</div>
+              <p class="text-xs text-indigo-400 font-mono">Registered users in database</p>
+            </div>
+
+            <div class="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant space-y-2">
+              <span class="text-xs text-on-surface-variant font-mono uppercase">Total Processed Images</span>
+              <div id="analyticsProcessedPhotos" class="text-2xl font-bold text-emerald-400 font-mono">0</div>
+              <p class="text-xs text-emerald-400 font-mono">Real-time throughput items</p>
+            </div>
+
+            <div class="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant space-y-2">
+              <span class="text-xs text-on-surface-variant font-mono uppercase">Processing Velocity</span>
+              <div id="analyticsAvgSpeed" class="text-2xl font-bold text-on-surface font-mono">140 items/min</div>
+              <p class="text-xs text-indigo-400 font-mono">Real-time benchmark</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SITE CONTROLS -->
+      <section id="siteControls" data-view="siteControls" class="admin-view space-y-8 hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-on-surface">Site Controls & Platform Engine</h2>
+            <p class="text-xs text-on-surface-variant mt-1">Configure live website switches, quotas, announcements, SEO, and feature flags in real-time.</p>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-mono text-on-surface-variant font-semibold uppercase mr-1">Presets:</span>
+            <button type="button" onclick="applySiteControlsPreset('production')" class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high rounded-lg text-[11px] font-medium text-on-surface border border-outline-variant/60 transition-colors flex items-center gap-1">
+              <span>⚡</span> Standard Prod
+            </button>
+            <button type="button" onclick="applySiteControlsPreset('maintenance')" class="px-3 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 rounded-lg text-[11px] font-medium border border-amber-500/30 transition-colors flex items-center gap-1">
+              <span>🛠️</span> Maintenance
+            </button>
+            <button type="button" onclick="applySiteControlsPreset('strict')" class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 rounded-lg text-[11px] font-medium border border-red-500/30 transition-colors flex items-center gap-1">
+              <span>🔒</span> Strict Security
+            </button>
+            <button type="button" onclick="applySiteControlsPreset('turbo')" class="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 rounded-lg text-[11px] font-medium border border-emerald-500/30 transition-colors flex items-center gap-1">
+              <span>🚀</span> Turbo Batch
+            </button>
+          </div>
+        </div>
+
+        <form id="siteControlsForm" class="space-y-6 max-w-4xl">
+          
+          <!-- Card 1: Operational Switches -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-2 border-b border-outline-variant/40 pb-3">
+              <span class="material-symbols-outlined text-secondary text-lg">toggle_on</span>
+              <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">1. Operational Switches & Access</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="flex items-start justify-between p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 cursor-pointer hover:border-outline-variant transition-colors">
+                <div class="pr-3">
+                  <span class="text-sm font-semibold text-on-surface block">Maintenance Mode</span>
+                  <span class="text-xs text-on-surface-variant">Pause public resizing and display maintenance notification banner.</span>
+                </div>
+                <input id="maintenanceModeInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer mt-0.5">
+              </label>
+
+              <label class="flex items-start justify-between p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 cursor-pointer hover:border-outline-variant transition-colors">
+                <div class="pr-3">
+                  <span class="text-sm font-semibold text-on-surface block">Enable File Uploads</span>
+                  <span class="text-xs text-on-surface-variant">Allow workstation visitors to upload and process batch image files.</span>
+                </div>
+                <input id="uploadsEnabledInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer mt-0.5" checked>
+              </label>
+
+              <label class="flex items-start justify-between p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 cursor-pointer hover:border-outline-variant transition-colors">
+                <div class="pr-3">
+                  <span class="text-sm font-semibold text-on-surface block">Enable Support & Help Center</span>
+                  <span class="text-xs text-on-surface-variant">Display customer support widget and Chai contribution buttons.</span>
+                </div>
+                <input id="supportEnabledInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer mt-0.5" checked>
+              </label>
+
+              <label class="flex items-start justify-between p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 cursor-pointer hover:border-outline-variant transition-colors">
+                <div class="pr-3">
+                  <span class="text-sm font-semibold text-on-surface block">Enable Photo Matcher Tool</span>
+                  <span class="text-xs text-on-surface-variant">Provide public access to the `/photo-matcher` utility.</span>
+                </div>
+                <input id="enablePhotoMatcherInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer mt-0.5" checked>
+              </label>
+            </div>
+          </div>
+
+          <!-- Card 2: Upload Quotas & File Restrictions -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-2 border-b border-outline-variant/40 pb-3">
+              <span class="material-symbols-outlined text-secondary text-lg">tune</span>
+              <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">2. Upload Quotas & File Constraints</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Max Files Per Batch</label>
+                <input id="maxFilesPerBatchInput" type="number" min="1" max="100000" value="30000" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                <span class="text-[11px] text-on-surface-variant">Recommended: 30,000</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Max Single File Size (MB)</label>
+                <input id="maxFileSizeMBInput" type="number" min="1" max="500" value="25" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                <span class="text-[11px] text-on-surface-variant">Recommended: 25MB</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Processing Target Speed</label>
+                <input id="targetSpeedInput" type="number" min="10" max="2000" value="140" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                <span class="text-[11px] text-on-surface-variant">Benchmark: items/min</span>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <label class="text-xs text-on-surface font-semibold block mb-2">Allowed Image Formats</label>
+              <div class="flex items-center gap-4 flex-wrap">
+                <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/40">
+                  <input id="formatJpg" type="checkbox" value="jpg" class="accent-secondary" checked>
+                  <span class="font-mono uppercase font-medium">JPEG / JPG</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/40">
+                  <input id="formatPng" type="checkbox" value="png" class="accent-secondary" checked>
+                  <span class="font-mono uppercase font-medium">PNG</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/40">
+                  <input id="formatWebp" type="checkbox" value="webp" class="accent-secondary" checked>
+                  <span class="font-mono uppercase font-medium">WebP</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/40">
+                  <input id="formatAvif" type="checkbox" value="avif" class="accent-secondary">
+                  <span class="font-mono uppercase font-medium">AVIF</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-on-surface cursor-pointer bg-surface-container-low px-3 py-2 rounded-lg border border-outline-variant/40">
+                  <input id="formatHeic" type="checkbox" value="heic" class="accent-secondary">
+                  <span class="font-mono uppercase font-medium">HEIC / HEIF</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Announcement & Notice Banner -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-2 border-b border-outline-variant/40 pb-3">
+              <span class="material-symbols-outlined text-secondary text-lg">campaign</span>
+              <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">3. Global Announcement & Notice Bar</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2 space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Announcement Message</label>
+                <input id="siteTaglineInput" type="text" placeholder="e.g., Scheduled server maintenance on Sunday at 02:00 UTC." class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                <span class="text-[11px] text-on-surface-variant">Leave blank to hide announcement bar.</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Banner Theme Style</label>
+                <select id="announcementTypeInput" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                  <option value="info">Info (Primary Indigo)</option>
+                  <option value="warning">Warning (Amber)</option>
+                  <option value="alert">Alert (Crimson Red)</option>
+                  <option value="success">Success (Emerald Green)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Action Link URL (Optional)</label>
+                <input id="announcementLinkInput" type="text" placeholder="/features or https://..." class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Button CTA Label (Optional)</label>
+                <input id="announcementCtaInput" type="text" placeholder="Learn More →" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Content Strings & SEO -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-2 border-b border-outline-variant/40 pb-3">
+              <span class="material-symbols-outlined text-secondary text-lg">language</span>
+              <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">4. Content Strings & SEO Branding</h3>
+            </div>
+
+            <div class="space-y-3">
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Homepage Hero Headline (H1)</label>
+                <input id="homepageHeadlineInput" type="text" placeholder="Professional-Grade Batch Processing" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Homepage Hero Description</label>
+                <textarea id="homepageDescriptionInput" rows="2" placeholder="The digital curator for the modern visual scholar..." class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                <div class="space-y-1.5">
+                  <label class="text-xs text-on-surface font-semibold block">Browser Window Title (&lt;title&gt;)</label>
+                  <input id="siteMetaTitleInput" type="text" placeholder="YK Photo Resize | Professional-Grade Batch Processing" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                </div>
+
+                <div class="flex items-center pt-5">
+                  <label class="flex items-center gap-3 cursor-pointer bg-surface-container-low p-3 rounded-xl border border-outline-variant/40 w-full">
+                    <input id="enableSearchIndexingInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer" checked>
+                    <div>
+                      <span class="text-xs font-semibold text-on-surface block">Allow Search Engine Indexing</span>
+                      <span class="text-[10px] text-on-surface-variant">Enable Google / Bing crawler indexing</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Welcome / "What's New" Popup Modal -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-lg">auto_awesome</span>
+                <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">5. Welcome / "What's New" Popup Modal</h3>
+              </div>
+              <button type="button" onclick="previewWelcomeModalDirectly()" class="px-3 py-1 bg-secondary/10 hover:bg-secondary/20 text-indigo-300 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">visibility</span>
+                <span>Preview Popup Now</span>
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              <label class="flex items-center justify-between p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 cursor-pointer hover:border-outline-variant transition-colors">
+                <div>
+                  <span class="text-sm font-semibold text-on-surface block">Enable Announcement Popup Modal</span>
+                  <span class="text-xs text-on-surface-variant">Display an Alexandria-styled dialog to visitors when they open the website.</span>
+                </div>
+                <input id="enableWelcomeModalInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer">
+              </label>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2 space-y-1.5">
+                  <label class="text-xs text-on-surface font-semibold block">Modal Title Header</label>
+                  <input id="welcomeModalTitleInput" type="text" placeholder="What's New in YK Photo Resize" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs text-on-surface font-semibold block">Display Frequency</label>
+                  <select id="welcomeModalFrequencyInput" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                    <option value="once_per_session">Once Per Session</option>
+                    <option value="once_ever">Once Ever (Per Device)</option>
+                    <option value="always">Always (Every Load)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Modal Body Message</label>
+                <textarea id="welcomeModalBodyInput" rows="3" placeholder="Describe new updates, features, or guidelines..." class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs text-on-surface font-semibold block">CTA Button Text (Optional)</label>
+                  <input id="welcomeModalCtaLabelInput" type="text" placeholder="Explore Workstation →" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                </div>
+
+                <div class="space-y-1.5">
+                  <label class="text-xs text-on-surface font-semibold block">CTA Button Destination Link</label>
+                  <input id="welcomeModalCtaLinkInput" type="text" placeholder="/workspace or /photo-matcher" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6: Security, Rate Limiting & Access Protection -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-2 border-b border-outline-variant/40 pb-3">
+              <span class="material-symbols-outlined text-secondary text-lg">security</span>
+              <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">6. Security, Rate Limiting & Bot Defense</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Rate Limit (Uploads/Min per IP)</label>
+                <input id="rateLimitPerMinuteInput" type="number" min="5" max="600" value="30" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                <span class="text-[11px] text-on-surface-variant">Default: 30 requests/min</span>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="text-xs text-on-surface font-semibold block">Session Timeout (Minutes)</label>
+                <input id="sessionInactivityTimeoutMinutesInput" type="number" min="5" max="10080" value="60" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+                <span class="text-[11px] text-on-surface-variant">Default: 60 mins (1 hour)</span>
+              </div>
+
+              <div class="flex items-center pt-5">
+                <label class="flex items-center gap-3 cursor-pointer bg-surface-container-low p-3 rounded-xl border border-outline-variant/40 w-full">
+                  <input id="enableBotProtectionInput" type="checkbox" class="w-5 h-5 accent-secondary cursor-pointer" checked>
+                  <div>
+                    <span class="text-xs font-semibold text-on-surface block">Bot & Flood Defense</span>
+                    <span class="text-[10px] text-on-surface-variant">Block automated high-frequency scrapers</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-2">
+              <label class="text-xs text-on-surface font-semibold block">IP Blocklist (Comma or line-separated)</label>
+              <textarea id="ipBlocklistInput" rows="2" placeholder="e.g. 192.0.2.1, 198.51.100.42" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs font-mono text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary"></textarea>
+              <span class="text-[11px] text-on-surface-variant">Blocked IP addresses receive instant HTTP 403 Forbidden responses.</span>
+            </div>
+          </div>
+
+          <!-- Card 7: Live UI Simulator Preview -->
+          <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-lg">preview</span>
+                <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">Live Website Header Preview</h3>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 bg-secondary/10 text-secondary rounded">Real-time simulator</span>
+            </div>
+
+            <div class="rounded-xl border border-outline-variant overflow-hidden bg-slate-900 text-white text-xs">
+              <!-- Simulated Announcement Bar -->
+              <div id="simulatedNoticeBar" class="py-1.5 px-4 text-center text-[11px] font-medium bg-primary text-white flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-xs">campaign</span>
+                <span id="simulatedNoticeText">Fast bulk image resizer</span>
+                <span id="simulatedNoticeCta" class="hidden ml-2 px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">Learn More →</span>
+              </div>
+              <!-- Simulated Header -->
+              <div class="p-3 bg-slate-950 flex items-center justify-between border-b border-slate-800">
+                <div class="font-bold text-sky-400 font-headline text-sm">YK<span class="text-slate-100">.Resize</span></div>
+                <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                  <span>Home</span>
+                  <span class="text-sky-400">Workstation</span>
+                  <span>Photo Matcher</span>
+                </div>
+              </div>
+              <!-- Simulated Hero -->
+              <div class="p-4 bg-slate-900 space-y-1">
+                <div class="text-[10px] font-mono uppercase text-sky-400">YK.Resize Engine</div>
+                <div id="simulatedHeadline" class="font-headline font-bold text-sm text-slate-100">Professional-Grade Batch Processing</div>
+                <div id="simulatedDescription" class="text-[10px] text-slate-400 line-clamp-1">The digital curator for the modern visual scholar.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Message Bar -->
+          <div id="siteControlsStatusMsg" class="hidden p-4 rounded-xl text-xs font-mono"></div>
+
+          <!-- Actions Bar -->
+          <div class="flex items-center justify-between gap-4 pt-2">
+            <button type="button" onclick="loadSiteControls(); setSiteControlsStatus('Reloaded latest configuration from database.', 'success');" class="px-5 py-2.5 bg-surface-container hover:bg-surface-container-high rounded-xl text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">refresh</span>
+              <span>Reset to Database</span>
+            </button>
+            <button id="saveSiteControlsBtn" type="submit" class="px-8 py-3 bg-secondary text-white font-bold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-xl shadow-indigo-500/25 flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">save</span>
+              <span id="saveSiteControlsBtnText">Save & Broadcast Live Controls</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SECTION 5: CONTENT MANAGER -->
+      <section id="contentManager" data-view="contentManager" class="admin-view space-y-6 hidden">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-on-surface">Content Manager</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Upload and manage site graphics, announcements, and asset items.</p>
+        </div>
+
+        <form id="contentUploadForm" class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4 max-w-3xl">
+          <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-mono">Upload New Site Content</h3>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-on-surface font-semibold block mb-1">Content Title</label>
+              <input id="contentTitleInput" type="text" required placeholder="Banner Promo" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+            </div>
+
+            <div>
+              <label class="text-xs text-on-surface font-semibold block mb-1">Type</label>
+              <select id="contentTypeInput" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                <option value="announcement">Announcement</option>
+                <option value="banner">Hero Banner</option>
+                <option value="preset">Crop Preset</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-on-surface font-semibold block mb-1">Target Path</label>
+              <input id="contentTargetPathInput" type="text" placeholder="/home" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+            </div>
+
+            <div>
+              <label class="text-xs text-on-surface font-semibold block mb-1">Visibility</label>
+              <select id="contentVisibilityInput" class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+                <option value="approved">Approved / Live</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-on-surface font-semibold block mb-1">Text Value</label>
+            <textarea id="contentValueInput" rows="2" placeholder="Banner text description..." class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none"></textarea>
+          </div>
+
+          <div>
+            <label class="text-xs text-on-surface font-semibold block mb-1">External Asset URL</label>
+            <input id="contentUrlInput" type="url" placeholder="https://..." class="w-full bg-surface-container-low border border-outline-variant/50 p-2.5 rounded-xl text-xs text-on-surface focus:outline-none">
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 bg-primary text-on-primary font-semibold text-xs rounded-xl hover:opacity-90 transition-opacity">
+            Save Content Item
+          </button>
+        </form>
+
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low text-on-surface-variant font-mono text-[11px] uppercase tracking-wider border-b border-outline-variant">
+                <th class="p-4 font-semibold">Title & Path</th>
+                <th class="p-4 font-semibold">Type</th>
+                <th class="p-4 font-semibold">Status</th>
+                <th class="p-4 font-semibold">Updated</th>
+                <th class="p-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="contentTableBody" class="divide-y divide-outline-variant/40 text-xs">
+              <tr>
+                <td colspan="5" class="p-6 text-center text-on-surface-variant italic">No content uploaded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 6: PROCESSING MONITOR QUEUE -->
+      <section id="processingMonitor" data-view="processingMonitor" class="admin-view space-y-6 hidden">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-on-surface">File Operations & Processing Queue</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Live monitor for background image resizing jobs and worker queues.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant space-y-2">
+            <span class="text-xs text-on-surface-variant font-mono uppercase">Live Queue Count</span>
+            <div id="liveQueueCount" class="text-3xl font-bold text-on-surface font-mono">0</div>
+            <div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-2">
+              <div id="liveQueueFill" class="h-full bg-secondary transition-all" style="width: 0%"></div>
+            </div>
+            <span id="liveQueueLabel" class="text-[10px] font-mono text-on-surface-variant">0% capacity</span>
+          </div>
+
+          <div class="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant space-y-2">
+            <span class="text-xs text-on-surface-variant font-mono uppercase">Processing State</span>
+            <div id="liveProcessingState" class="text-xl font-bold text-emerald-400 font-mono">Idle</div>
+            <p class="text-xs text-on-surface-variant">Workers standing by</p>
+          </div>
+
+          <div class="p-6 bg-surface-container-lowest rounded-2xl border border-outline-variant space-y-2">
+            <span class="text-xs text-on-surface-variant font-mono uppercase">Last Batch Export</span>
+            <div id="liveLastExport" class="text-sm font-bold text-on-surface font-mono truncate">No export yet</div>
+            <p class="text-xs text-on-surface-variant">Latest ZIP package generated</p>
+          </div>
+        </div>
+
+        <!-- Live Processing Jobs Queue Table -->
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant overflow-hidden shadow-sm">
+          <div class="p-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-secondary text-base">queue</span>
+              <h3 class="font-bold text-on-surface text-xs uppercase tracking-wider font-mono">Real-Time Processing Jobs & File Activity</h3>
+            </div>
+            <button id="refreshQueueBtn" class="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1 cursor-pointer">
+              <span id="refreshQueueBtnIcon" class="material-symbols-outlined text-sm">refresh</span>
+              <span>Refresh Queue</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-low text-on-surface-variant font-mono text-[11px] uppercase tracking-wider border-b border-outline-variant">
+                  <th class="p-4 font-semibold">Job ID</th>
+                  <th class="p-4 font-semibold">Status</th>
+                  <th class="p-4 font-semibold">Files / Progress</th>
+                  <th class="p-4 font-semibold">Created / Activity</th>
+                  <th class="p-4 font-semibold">Archive Package</th>
+                </tr>
+              </thead>
+              <tbody id="processingJobsTableBody" class="divide-y divide-outline-variant/40 text-xs">
+                <tr>
+                  <td colspan="5" class="p-6 text-center text-on-surface-variant italic">No active processing jobs in queue.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: BULK RESIZER 2.0 EMBEDDED CONSOLE -->
+      <section id="bulkResizer" data-view="bulkResizer" class="admin-view space-y-6 hidden">
+        
+        <!-- Header Banner -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 bg-gradient-to-r from-cyan-950/40 via-surface-container-low to-blue-950/30 rounded-2xl border border-cyan-500/30 shadow-xl">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/10">
+              <span class="material-symbols-outlined text-2xl">dynamic_feed</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl font-bold text-white tracking-tight">Bulk Resizer 2.0 Admin Console</h2>
+                <span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-300 rounded-full text-[10px] font-mono font-bold border border-cyan-500/30 uppercase">Active Suite</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">Multi-ZIP batch processing queue, ZIP registry, failure diagnostics, analytics, and engine settings.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <button onclick="loadBulkResizerAdminData()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-mono transition-all border border-outline-variant">
+              <span class="material-symbols-outlined text-sm text-cyan-400">refresh</span>
+              <span>Sync Data</span>
+            </button>
+            <a href="/admin/bulk-resizer" target="_blank" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs font-mono transition-all shadow-md shadow-cyan-500/20 no-underline">
+              <span>Open Dedicated View</span>
+              <span class="material-symbols-outlined text-sm">open_in_new</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Total ZIPs Processed</span>
+              <span class="material-symbols-outlined text-cyan-400">folder_zip</span>
+            </div>
+            <div class="mt-4">
+              <span id="dashKpiTotalZips" class="text-3xl font-mono font-bold text-on-surface">0</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Total Images Resized</span>
+              <span class="material-symbols-outlined text-indigo-400">photo_library</span>
+            </div>
+            <div class="mt-4">
+              <span id="dashKpiTotalImages" class="text-3xl font-mono font-bold text-on-surface">0</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Completed Bulk Jobs</span>
+              <span class="material-symbols-outlined text-emerald-400">task_alt</span>
+            </div>
+            <div class="mt-4">
+              <span id="dashKpiCompletedJobs" class="text-3xl font-mono font-bold text-emerald-400">0</span>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col justify-between shadow-md">
+            <div class="flex items-center justify-between text-on-surface-variant">
+              <span class="text-xs font-mono uppercase tracking-wider">Failed Jobs</span>
+              <span class="material-symbols-outlined text-red-400">error</span>
+            </div>
+            <div class="mt-4">
+              <span id="dashKpiFailedJobs" class="text-3xl font-mono font-bold text-red-400">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Resizer Internal Tabs -->
+        <div class="flex border-b border-outline-variant/60 gap-4 text-xs font-mono overflow-x-auto pb-1">
+          <button data-bulk-subtab="jobs" class="bulk-subtab-btn active px-3 py-2 text-cyan-400 border-b-2 border-cyan-400 font-bold">Processing Jobs</button>
+          <button data-bulk-subtab="zips" class="bulk-subtab-btn px-3 py-2 text-on-surface-variant hover:text-on-surface">ZIP Files Registry</button>
+          <button data-bulk-subtab="analytics" class="bulk-subtab-btn px-3 py-2 text-on-surface-variant hover:text-on-surface">Analytics & Trends</button>
+          <button data-bulk-subtab="settings" class="bulk-subtab-btn px-3 py-2 text-on-surface-variant hover:text-on-surface">Engine Settings</button>
+        </div>
+
+        <!-- Subtab 1: Jobs Table -->
+        <div id="bulkSubtab_jobs" class="bulk-subtab-content space-y-4">
+          <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-cyan-400">history</span>
+                <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Multi-ZIP Bulk Jobs</h3>
+              </div>
+              <input id="dashBulkJobsSearch" type="text" placeholder="Search by Job ID or User..." class="w-64 bg-surface-container text-on-surface text-xs font-mono px-3.5 py-1.5 rounded-xl border border-outline-variant outline-none" />
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead class="border-b border-outline-variant text-on-surface-variant">
+                  <tr>
+                    <th class="py-3 px-4">Job ID</th>
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-4">User</th>
+                    <th class="py-3 px-4">ZIPs</th>
+                    <th class="py-3 px-4">Photos</th>
+                    <th class="py-3 px-4">Duration</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashBulkJobsTableBody" class="divide-y divide-outline-variant/40">
+                  <tr><td colspan="8" class="py-6 text-center text-on-surface-variant">Loading Bulk Resizer jobs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab 2: ZIPs Registry -->
+        <div id="bulkSubtab_zips" class="bulk-subtab-content space-y-4 hidden">
+          <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-4 shadow-md">
+            <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Archived ZIP Files</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono">
+                <thead class="border-b border-outline-variant text-on-surface-variant">
+                  <tr>
+                    <th class="py-3 px-4">Archive Name</th>
+                    <th class="py-3 px-4">Job Reference</th>
+                    <th class="py-3 px-4">Photos</th>
+                    <th class="py-3 px-4">Size</th>
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-4 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashBulkZipsTableBody" class="divide-y divide-outline-variant/40">
+                  <tr><td colspan="6" class="py-6 text-center text-on-surface-variant">Loading ZIP files...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab 3: Analytics -->
+        <div id="bulkSubtab_analytics" class="bulk-subtab-content space-y-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3">
+              <span class="text-xs font-mono text-on-surface-variant uppercase">7-Day Throughput</span>
+              <div id="dashBulkAnalyticsBars" class="flex items-end gap-2 h-36 pt-4 border-b border-outline-variant/40"></div>
+              <div class="flex justify-between text-[10px] font-mono text-on-surface-variant">
+                <span>7 Days Ago</span>
+                <span>Today</span>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3">
+              <span class="text-xs font-mono text-on-surface-variant uppercase">Batch Success Rate</span>
+              <div class="flex items-center justify-center h-36">
+                <div class="text-center">
+                  <span id="dashBulkSuccessRate" class="text-4xl font-mono font-bold text-emerald-400">100%</span>
+                  <span class="block text-xs font-mono text-on-surface-variant mt-1">Reliability</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-3">
+              <span class="text-xs font-mono text-on-surface-variant uppercase">Avg Time Per Batch</span>
+              <div class="flex items-center justify-center h-36">
+                <div class="text-center">
+                  <span id="dashBulkAvgTime" class="text-4xl font-mono font-bold text-cyan-400">0s</span>
+                  <span class="block text-xs font-mono text-on-surface-variant mt-1">Browser SIMD Engine</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtab 4: Engine Settings -->
+        <div id="bulkSubtab_settings" class="bulk-subtab-content space-y-6 hidden">
+          <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant space-y-6 max-w-2xl shadow-md">
+            <div>
+              <h3 class="text-sm font-bold font-mono text-on-surface uppercase">Bulk Resizer 2.0 Settings</h3>
+              <p class="text-xs font-mono text-on-surface-variant mt-1">Universal image format constraints and maximum batch parameters.</p>
+            </div>
+
+            <form id="dashBulkSettingsForm" class="space-y-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-mono text-on-surface-variant uppercase">Default Target Format</label>
+                <select id="dashSettingDefaultFormat" class="bg-surface-container text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none">
+                  <option value="jpeg">JPEG (Universal Compatibility)</option>
+                  <option value="png">PNG (Lossless)</option>
+                  <option value="webp">WebP (High Efficiency)</option>
+                  <option value="keep">Keep Original</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-mono text-on-surface-variant uppercase">Default Quality (%)</label>
+                <input id="dashSettingDefaultQuality" type="number" min="1" max="100" class="bg-surface-container text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-mono text-on-surface-variant uppercase">Max ZIPs Per Batch</label>
+                <input id="dashSettingMaxZips" type="number" min="1" max="500" class="bg-surface-container text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-mono text-on-surface-variant uppercase">Max Images Limit</label>
+                <input id="dashSettingMaxImages" type="number" min="100" max="50000" class="bg-surface-container text-on-surface text-xs font-mono px-3.5 py-2 rounded-xl border border-outline-variant outline-none" />
+              </div>
+
+              <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-mono font-bold transition-all shadow-md">
+                Save Settings
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SECTION 7: SECURITY & ACCESS TOKENS -->
+      <section id="accessTokens" data-view="accessTokens" class="admin-view space-y-6 hidden">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight text-on-surface">Security & Access Tokens</h2>
+          <p class="text-xs text-on-surface-variant mt-1">Role matrix, API access keys, and session authentication credentials.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 space-y-4">
+          <h3 class="text-sm font-bold text-on-surface font-mono uppercase">RBAC Security Matrix</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 space-y-2">
+              <strong class="text-red-400 font-mono font-bold block">SUPER ADMIN (`super_admin`)</strong>
+              <p class="text-on-surface-variant text-[11px]">Unrestricted access (`*`). User management, role elevation, website switches, site audit log viewing.</p>
+            </div>
+
+            <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 space-y-2">
+              <strong class="text-amber-400 font-mono font-bold block">ADMIN (`admin`)</strong>
+              <p class="text-on-surface-variant text-[11px]">Full access to site controls, content manager, telemetry, and activity logs. Cannot delete Super Admins.</p>
+            </div>
+
+            <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/30 space-y-2">
+              <strong class="text-indigo-400 font-mono font-bold block">VIEWER / USER (`viewer`)</strong>
+              <p class="text-on-surface-variant text-[11px]">Read-only view of public resizing tools. Restricted from admin modules.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: SYSTEM ACTIVITY LOGS -->
+      <section id="activityTimeline" data-view="activityTimeline" class="admin-view space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-on-surface">System Activity Audit Trail</h2>
+            <p class="text-xs text-on-surface-variant mt-1">Immutable record of administrator operations and login history.</p>
+          </div>
+          <button onclick="loadAuditLogs()" class="flex items-center gap-2 px-3 py-1.5 bg-surface-container rounded-xl text-xs text-on-surface hover:bg-surface-container-high transition-colors border border-outline-variant">
+            <span class="material-symbols-outlined text-sm">refresh</span>
+            <span>Refresh Logs</span>
+          </button>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6">
+          <ul id="activityList" class="space-y-3 max-h-[500px] overflow-y-auto text-xs">
+            <li class="text-on-surface-variant italic">Loading audit trail records...</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 403 ACCESS FORBIDDEN VIEW -->
+      <section id="forbiddenView" data-view="forbiddenView" class="admin-view hidden">
+        <div class="max-w-md mx-auto my-12 p-8 bg-surface-container-lowest rounded-2xl border border-red-500/30 text-center space-y-4 shadow-2xl">
+          <div class="w-12 h-12 bg-red-500/20 text-red-400 rounded-full flex items-center justify-center mx-auto text-2xl">
+            <span class="material-symbols-outlined">gpp_bad</span>
+          </div>
+          <h2 class="text-xl font-bold text-on-surface">403 Access Forbidden</h2>
+          <p class="text-xs text-on-surface-variant">Your account role does not have permission to view this module. Please contact a Super Admin if you require access.</p>
+          <button onclick="applyRouteProtection('overview')" class="px-4 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all">
+            Return to Overview
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL 1: ADD NEW USER -->
+  <div id="createUserModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+        <h3 class="text-lg font-bold text-on-surface">Create New User Account</h3>
+        <button id="closeCreateModalBtn" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="createUserForm" class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Full Name</label>
+          <input id="modalNameInput" type="text" required placeholder="John Doe" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Email Address</label>
+          <input id="modalEmailInput" type="email" required placeholder="user@example.com" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Password</label>
+          <input id="modalPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Assigned Role</label>
+          <select id="modalRoleSelect" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none cursor-pointer">
+            <option value="super_admin">Super Admin</option>
+            <option value="admin" selected>Admin</option>
+            <option value="manager">Manager</option>
+            <option value="editor">Editor</option>
+            <option value="staff">Staff</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant/40">
+          <button type="button" id="cancelCreateModalBtn" class="px-4 py-2 bg-surface-container rounded-xl text-xs text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" id="createUserBtnSubmit" class="px-5 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+            Create User Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIRMATION DIALOG -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-sm space-y-4 shadow-2xl text-center">
+      <div class="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto text-xl">
+        <span class="material-symbols-outlined">warning</span>
+      </div>
+      <h3 id="confirmModalTitle" class="text-lg font-bold text-on-surface">Confirm Action</h3>
+      <p id="confirmModalMessage" class="text-xs text-on-surface-variant">Are you sure you want to perform this operation?</p>
+      
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 bg-surface-container rounded-xl text-xs text-on-surface-variant hover:text-on-surface">Cancel</button>
+        <button id="confirmProceedBtn" class="px-5 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+          Proceed
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: MY PROFILE -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="profileModalAvatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-secondary to-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-md">
+            YK
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-on-surface">My Profile</h3>
+            <p class="text-xs text-on-surface-variant">View & edit your account credentials</p>
+          </div>
+        </div>
+        <button id="closeProfileModalBtn" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- User Information Overview -->
+      <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/40 grid grid-cols-2 gap-4 text-xs">
+        <div>
+          <span class="text-[10px] font-mono text-on-surface-variant uppercase block">Assigned Role</span>
+          <span id="profileRoleBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-mono bg-secondary/20 text-indigo-300 font-semibold">ADMIN</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono text-on-surface-variant uppercase block">Account Status</span>
+          <span id="profileStatusBadge" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase font-mono bg-emerald-500/20 text-emerald-300 font-semibold">ACTIVE</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono text-on-surface-variant uppercase block">User ID</span>
+          <span id="profileIdDisplay" class="font-mono text-on-surface font-semibold text-[11px] block truncate">--</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono text-on-surface-variant uppercase block">Last Login</span>
+          <span id="profileLastLoginDisplay" class="font-mono text-on-surface font-semibold text-[11px] block truncate">--</span>
+        </div>
+      </div>
+
+      <div id="profileBanner" class="hidden p-3 rounded-xl text-xs font-medium border shadow-sm"></div>
+
+      <!-- Edit Profile Form -->
+      <form id="editProfileForm" class="space-y-4 border-b border-outline-variant/40 pb-6">
+        <h4 class="text-xs font-bold font-mono text-on-surface uppercase tracking-wider">Account Details</h4>
+        
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Full Name</label>
+          <input id="profileNameInput" type="text" required placeholder="Full Name" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Email Address</label>
+          <input id="profileEmailInput" type="email" required placeholder="user@example.com" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" id="cancelProfileBtn" class="px-4 py-2 bg-surface-container rounded-xl text-xs text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" id="saveProfileBtn" class="px-5 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+            Save Profile Changes
+          </button>
+        </div>
+      </form>
+
+      <!-- Security / Change Password Form -->
+      <form id="changePasswordForm" class="space-y-4">
+        <h4 class="text-xs font-bold font-mono text-on-surface uppercase tracking-wider">Change Password</h4>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Current Password</label>
+          <input id="currentPasswordInput" type="password" required minlength="8" placeholder="••••••••" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">New Password</label>
+          <input id="newPasswordInput" type="password" required minlength="8" placeholder="••••••••" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Confirm New Password</label>
+          <input id="confirmPasswordInput" type="password" required minlength="8" placeholder="••••••••" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="submit" id="savePasswordBtn" class="px-5 py-2 bg-primary text-on-primary font-semibold text-xs rounded-xl hover:opacity-90 transition-opacity">
+            Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CREATE WEBSITE USER -->
+  <div id="createWebsiteUserModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-indigo-400">person_add</span>
+          <h3 class="text-lg font-bold text-on-surface">Add New Website User</h3>
+        </div>
+        <button onclick="closeCreateWebsiteUserModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div id="createWebsiteUserBanner" class="hidden p-3 rounded-xl text-xs font-medium border shadow-sm"></div>
+
+      <form id="createWebsiteUserForm" class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Full Name</label>
+          <input id="modalWebsiteUserNameInput" type="text" required placeholder="Jane Doe" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Email Address</label>
+          <input id="modalWebsiteUserEmailInput" type="email" required placeholder="user@example.com" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Password</label>
+          <input id="modalWebsiteUserPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+          <span class="text-[10px] text-on-surface-variant mt-1 block">Minimum 6 characters</span>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Initial Status</label>
+          <select id="modalWebsiteUserStatusSelect" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none cursor-pointer">
+            <option value="active" selected>Active</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant/40">
+          <button type="button" onclick="closeCreateWebsiteUserModal()" class="px-4 py-2 bg-surface-container rounded-xl text-xs text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" id="createWebsiteUserSubmitBtn" class="px-5 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+            Create Website Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: RESET WEBSITE USER PASSWORD -->
+  <div id="resetWebsiteUserPasswordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-amber-400">lock_reset</span>
+          <h3 class="text-lg font-bold text-on-surface">Reset User Password</h3>
+        </div>
+        <button onclick="closeResetWebsiteUserPasswordModal()" class="text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-3 bg-surface-container-low rounded-xl text-xs font-mono">
+        <span class="text-on-surface-variant block text-[10px] uppercase">Account</span>
+        <span id="resetPasswordTargetEmail" class="text-on-surface font-semibold">user@example.com</span>
+      </div>
+
+      <div id="resetWebsiteUserPasswordBanner" class="hidden p-3 rounded-xl text-xs font-medium border shadow-sm"></div>
+
+      <form id="resetWebsiteUserPasswordForm" class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">New Password</label>
+          <input id="resetModalNewPasswordInput" type="password" required minlength="6" placeholder="Enter new password" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Confirm New Password</label>
+          <input id="resetModalConfirmPasswordInput" type="password" required minlength="6" placeholder="Re-enter new password" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant/40">
+          <button type="button" onclick="closeResetWebsiteUserPasswordModal()" class="px-4 py-2 bg-surface-container rounded-xl text-xs text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" id="resetWebsiteUserPasswordSubmitBtn" class="px-5 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg shadow-indigo-500/20">
+            Set New Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMPONENT: RIGHT-SIDE USER DETAILS DRAWER -->
+  <div id="userDrawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity"></div>
+  
+  <aside id="userDetailsModal" class="hidden fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface-container-lowest border-l border-outline-variant shadow-2xl flex flex-col justify-between overflow-y-auto transform transition-transform duration-300">
+    <div class="p-6 space-y-6">
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between border-b border-outline-variant/40 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="userDetailAvatar" class="w-12 h-12 rounded-full bg-gradient-to-tr from-secondary to-indigo-500 text-white font-bold flex items-center justify-center text-base shadow-md">
+            U
+          </div>
+          <div>
+            <h3 id="userDetailHeaderName" class="text-lg font-bold text-on-surface">User Details</h3>
+            <p id="userDetailHeaderEmail" class="text-xs text-on-surface-variant font-mono">user@example.com</p>
+          </div>
+        </div>
+        <button id="closeUserDetailModalBtn" type="button" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+          <span class="material-symbols-outlined text-xl">close</span>
+        </button>
+      </div>
+
+      <div id="userDetailBanner" class="hidden p-3 rounded-xl text-xs font-medium border shadow-sm"></div>
+
+      <!-- Quick Account Summary Badge Bar -->
+      <div class="flex items-center gap-2">
+        <span id="userDetailStatusBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
+        <span id="userDetailRoleBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-secondary/20 text-indigo-300 border border-secondary/30">WEBSITE USER</span>
+      </div>
+
+      <!-- Account Metadata Grid -->
+      <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant/40 space-y-3 text-xs">
+        <div class="flex justify-between items-center pb-2 border-b border-outline-variant/30">
+          <span class="text-on-surface-variant font-mono uppercase text-[10px]">User ID</span>
+          <span id="userDetailId" class="font-mono text-on-surface font-semibold text-[11px] truncate max-w-[200px]">--</span>
+        </div>
+        <div class="flex justify-between items-center pb-2 border-b border-outline-variant/30">
+          <span class="text-on-surface-variant font-mono uppercase text-[10px]">Registration Date</span>
+          <span id="userDetailCreatedAt" class="font-mono text-on-surface font-semibold text-[11px]">--</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-on-surface-variant font-mono uppercase text-[10px]">Last Active / Login</span>
+          <span id="userDetailLastLogin" class="font-mono text-on-surface font-semibold text-[11px]">--</span>
+        </div>
+      </div>
+
+      <!-- Usage Statistics Section -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold font-mono text-on-surface uppercase tracking-wider">Workspace & Usage Activity</h4>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 text-center">
+            <span class="text-[10px] text-on-surface-variant font-mono uppercase block mb-1">Photos Processed</span>
+            <span id="userDetailPhotosProcessed" class="text-xl font-bold font-mono text-secondary">0</span>
+          </div>
+          <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant/30 text-center">
+            <span class="text-[10px] text-on-surface-variant font-mono uppercase block mb-1">Files Uploaded</span>
+            <span id="userDetailFilesUploaded" class="text-xl font-bold font-mono text-on-surface">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit User Details Form -->
+      <form id="editUserDetailForm" class="space-y-4 pt-2 border-t border-outline-variant/40">
+        <h4 class="text-xs font-bold font-mono text-on-surface uppercase tracking-wider">Edit User Profile</h4>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Full Name</label>
+          <input id="detailNameInput" type="text" required placeholder="User Full Name" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-on-surface block mb-1">Email Address</label>
+          <input id="detailEmailInput" type="email" required placeholder="user@example.com" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-on-surface block mb-1">Role</label>
+            <select id="detailRoleSelect" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none cursor-pointer">
+              <option value="viewer">Website User</option>
+              <option value="staff">Staff</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin</option>
+              <option value="super_admin">Super Admin</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-on-surface block mb-1">Status</label>
+            <select id="detailStatusSelect" class="w-full bg-surface-container-low border border-outline-variant/50 p-3 rounded-xl text-xs text-on-surface focus:outline-none cursor-pointer">
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="userDetailReadOnlyNote" class="hidden text-xs text-on-surface-variant italic p-3 bg-surface-container-low rounded-xl">
+          You are in read-only mode for this user account.
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" id="cancelUserDetailBtn" class="px-4 py-2 bg-surface-container rounded-xl text-xs text-on-surface-variant hover:text-on-surface">Cancel</button>
+          <button type="submit" id="saveUserDetailBtn" class="px-5 py-2 bg-secondary text-white font-semibold text-xs rounded-xl hover:bg-secondary-container transition-all shadow-lg">
+            Save Changes
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Action Buttons: Suspend / Activate & Delete -->
+      <div id="drawerQuickActions" class="space-y-2 pt-4 border-t border-outline-variant/40">
+        <h4 class="text-xs font-bold font-mono text-on-surface uppercase tracking-wider">Account Actions</h4>
+        <div class="flex items-center gap-3">
+          <button id="drawerToggleStatusBtn" type="button" class="flex-1 py-2.5 px-3 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 rounded-xl text-xs font-semibold transition-colors border border-amber-500/30 flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">block</span>
+            <span id="drawerToggleStatusText">Suspend User</span>
+          </button>
+          <button id="drawerDeleteUserBtn" type="button" class="flex-1 py-2.5 px-3 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded-xl text-xs font-semibold transition-colors border border-red-500/30 flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">delete</span>
+            <span>Delete User</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Global Search Command Palette Modal -->
+  <div id="globalSearchModal" class="hidden fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4">
+    <!-- Backdrop -->
+    <div id="globalSearchBackdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+
+    <!-- Modal Container -->
+    <div class="relative w-full max-w-2xl bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10 transition-all">
+      <!-- Search Input Header -->
+      <div class="flex items-center gap-3 px-5 py-3.5 border-b border-outline-variant bg-surface-container-low">
+        <span class="material-symbols-outlined text-secondary text-xl">search</span>
+        <input id="globalSearchInput" type="text" placeholder="Search Users, Jobs, Files, Content, Logs..." class="w-full bg-transparent text-sm text-on-surface placeholder-on-surface-variant focus:outline-none font-mono" autocomplete="off" spellcheck="false" />
+        <button id="globalSearchClearBtn" type="button" class="hidden p-1 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" title="Clear search">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+        <span class="text-[10px] font-mono bg-surface-container px-2 py-1 rounded border border-outline-variant text-on-surface-variant select-none">ESC</span>
+      </div>
+
+      <!-- Results Container -->
+      <div id="globalSearchResultsContainer" class="max-h-[60vh] overflow-y-auto p-3 divide-y divide-outline-variant/20 space-y-3">
+        <!-- Initial / Default State -->
+        <div id="globalSearchDefaultState" class="py-12 text-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-3xl mb-2 text-on-surface-variant/40 block">manage_search</span>
+          <p class="text-xs font-mono">Type to search users, jobs, content, or audit logs across the platform.</p>
+          <p class="text-[10px] text-on-surface-variant/60 mt-1 font-mono">Use ↑ ↓ arrows to navigate and ENTER to select.</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="globalSearchLoadingState" class="hidden py-12 text-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-3xl mb-2 text-secondary animate-spin block">progress_activity</span>
+          <p class="text-xs font-mono">Searching real-time platform data...</p>
+        </div>
+
+        <!-- No Results State -->
+        <div id="globalSearchNoResultsState" class="hidden py-12 text-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-3xl mb-2 text-on-surface-variant/40 block">search_off</span>
+          <p class="text-xs font-mono">No results found for "<span id="globalSearchNoResultsQuery" class="text-on-surface font-bold"></span>"</p>
+          <p class="text-[10px] text-on-surface-variant/60 mt-1 font-mono">Try searching with a name, email address, job ID, or action.</p>
+        </div>
+
+        <!-- Results List -->
+        <div id="globalSearchResultsList" class="space-y-4"></div>
+      </div>
+
+      <!-- Footer Keyboard Hints -->
+      <div class="px-5 py-2.5 bg-surface-container-low border-t border-outline-variant flex items-center justify-between text-[11px] text-on-surface-variant font-mono">
+        <div class="flex items-center gap-4">
+          <span><kbd class="px-1.5 py-0.5 bg-surface-container rounded border border-outline-variant text-[10px]">↑</kbd> <kbd class="px-1.5 py-0.5 bg-surface-container rounded border border-outline-variant text-[10px]">↓</kbd> to navigate</span>
+          <span><kbd class="px-1.5 py-0.5 bg-surface-container rounded border border-outline-variant text-[10px]">↵</kbd> to select</span>
+        </div>
+        <span><kbd class="px-1.5 py-0.5 bg-surface-container rounded border border-outline-variant text-[10px]">esc</kbd> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Scripts -->
+  <script src="/content-pipeline.js?v=20261027b"></script>
+  <script src="/admin/rbac-config.js?v=20261027b"></script>
+  <script src="/admin/dashboard.js?v=20261027b"></script>
+</body>
+</html>

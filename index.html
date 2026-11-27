@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>YK Photo Resize | Professional-Grade Batch Processing & Resize Workspace</title>
+  <meta name="description" content="Resize thousands of photos in one clean, lightning-fast workspace. Zero cloud leakage, Lanczos resampling, instant ZIP packaging, and batch folder processing." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://ykphotoresize.in/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0; 
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.22); }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#094cb2",
+            "inverse-surface": "#303031",
+            "surface-container": "#efedee",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            outline: "#737784",
+            secondary: "#5a5f63",
+            "on-tertiary-container": "#4a3f00",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#00419d",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed": "#211b00",
+            "primary-container": "#3366cc",
+            "on-secondary-fixed-variant": "#42474b",
+            "surface-container-high": "#e9e8e9",
+            "on-tertiary-fixed-variant": "#524600",
+            tertiary: "#6d5e00",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#606569",
+            "outline-variant": "#c3c6d5",
+            "on-primary-fixed": "#001946",
+            "surface-container-highest": "#e3e2e3",
+            background: "#faf9fa",
+            "on-primary-container": "#e7ebff",
+            "primary-fixed": "#d9e2ff",
+            "on-background": "#1b1c1d",
+            "surface-tint": "#2259bf",
+            "surface-container-low": "#f5f3f4",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e3e2e3",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#c2c7cc",
+            "tertiary-fixed-dim": "#dcc661",
+            "tertiary-fixed": "#f9e37a",
+            "surface-dim": "#dbdadb",
+            "tertiary-container": "#bfab49",
+            surface: "#faf9fa",
+            "inverse-on-surface": "#f2f0f1",
+            "on-secondary-fixed": "#171c20",
+            "inverse-primary": "#b1c5ff",
+            "secondary-fixed": "#dfe3e8",
+            "secondary-container": "#dfe3e8",
+            error: "#ba1a1a",
+            "surface-bright": "#faf9fa",
+            "on-surface-variant": "#434653",
+            "on-surface": "#1b1c1d",
+            "primary-fixed-dim": "#b1c5ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
+            full: "9999px"
+          },
+          fontFamily: {
+            headline: ["Noto Serif", "serif"],
+            display: ["Noto Serif", "serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Public Sans", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Serif:wght@100..900&family=Public+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background font-body text-on-surface antialiased">
+  
+  <!-- Navigation Header -->
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a href="/" class="flex items-center gap-3 text-2xl font-headline font-bold text-primary tracking-tight no-underline">
+          <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-[20px]">photo_size_select_large</span>
+          </div>
+          <span>YK<span class="text-on-surface">.Resize</span></span>
+        </a>
+        <nav class="hidden md:flex items-center gap-8">
+          <a class="transition-colors duration-200 text-primary font-semibold no-underline" href="/">Home</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/workspace">Workstation</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline flex items-center gap-1.5" href="/bulk-resizer">
+            <span>Bulk Resizer 2.0</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono font-bold bg-primary/10 text-primary">NEW</span>
+          </a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/photo-matcher">Photo Matcher</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/features">Features</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <!-- Direct Windows EXE Download Button -->
+        <a href="/downloads/YK-Photo-Resize-Setup.exe" download="YK-Photo-Resize-Setup.exe" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition-all shadow-sm no-underline" title="Download Official Windows Installer (.exe)">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          <span>Download .EXE</span>
+        </a>
+        <!-- 1-Click PWA Desktop / Mobile App Install -->
+        <button id="pwaInstallNavBtn" class="pwa-install-trigger hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 text-xs font-mono font-bold transition-all shadow-sm cursor-pointer" title="Install 1-Click Desktop App (100% Offline)">
+          <span class="material-symbols-outlined text-[16px]">download_for_offline</span>
+          <span>Install App</span>
+        </button>
+        <div id="navAuthShell" class="flex items-center gap-3">
+          <a href="/login" class="text-xs font-label uppercase tracking-wider text-on-surface-variant hover:text-primary transition-colors no-underline">Login</a>
+          <a href="/signup" class="bg-primary text-on-primary font-label px-5 py-2.5 rounded-full text-xs font-medium no-underline hover:bg-primary-container transition-all shadow-sm">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-20">
+    <div class="flex flex-col w-full">
+      
+      <!-- Hero Section -->
+      <section class="relative w-full px-6 lg:px-12 py-20 md:py-28 lg:py-32 bg-surface-container-lowest overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center relative z-10">
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-container/60 text-on-secondary-container font-label text-xs tracking-wide w-fit">
+              <span class="material-symbols-outlined text-[16px] text-primary">bolt</span>
+              <span class="font-medium">Lightning-Fast SIMD Batch Processing</span>
+            </div>
+            <h1 id="heroHeadline" class="font-headline text-4xl sm:text-5xl md:text-6xl lg:text-6xl font-semibold leading-[1.12] text-on-surface tracking-tight">
+              Resize many photos in <br class="hidden sm:inline"/>
+              <span class="text-primary italic">one clean workspace</span>
+            </h1>
+            <p id="heroDescription" class="font-body text-base md:text-lg text-on-surface-variant max-w-2xl leading-relaxed">
+              Upload hundreds of images, apply custom dimensions or government exam presets, and download a perfectly formatted ZIP archive in seconds. Zero cloud uploads, zero privacy loss.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="/workspace" class="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-primary-container text-on-primary font-label px-8 py-4 rounded-full text-[15px] font-medium shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.02] no-underline">
+                <span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+                <span>Launch Workstation</span>
+              </a>
+              <a href="/downloads/YK-Photo-Resize-Setup.exe" download="YK-Photo-Resize-Setup.exe" class="inline-flex items-center gap-2 bg-surface-container-high hover:bg-surface-container-highest text-on-surface border border-outline-variant/60 font-label px-6 py-4 rounded-full text-[15px] font-medium transition-all duration-300 hover:scale-[1.02] no-underline shadow-sm">
+                <svg class="w-4 h-4 fill-primary" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                <span>Download for Windows (.exe)</span>
+              </a>
+              <a href="#workflow" class="text-on-surface font-label px-6 py-4 text-[15px] font-medium flex items-center gap-2 group no-underline hover:text-primary transition-colors">
+                <span>View 3-Step Workflow</span>
+                <span class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:translate-x-1">arrow_downward</span>
+              </a>
+            </div>
+            <!-- Quick Feature Highlights -->
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-outline-variant/30 max-w-lg">
+              <div class="flex flex-col">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Throughput</span>
+                <span class="font-headline text-xl font-bold text-on-surface">140+ FPS</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Privacy</span>
+                <span class="font-headline text-xl font-bold text-primary">100% Local</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Batch Size</span>
+                <span class="font-headline text-xl font-bold text-on-surface">Unlimited</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Graphic Showcase -->
+          <div class="lg:col-span-5 relative">
+            <div class="absolute inset-0 bg-primary/10 rounded-3xl blur-3xl transform -translate-x-1/4 translate-y-1/4 pointer-events-none"></div>
+            <div class="relative rounded-2xl overflow-hidden shadow-2xl bg-surface-container border border-outline-variant/40 group">
+              <img alt="YK Photo Resize Workstation Interface" class="w-full h-auto object-cover aspect-[4/3] rounded-2xl transition-transform duration-700 group-hover:scale-[1.01]" src="/assets/images/hero-showcase.svg"/>
+            </div>
+            <!-- Floating Live Metric Badge -->
+            <div class="absolute -bottom-6 -left-6 bg-surface/95 backdrop-blur-xl p-5 rounded-2xl shadow-xl max-w-xs hidden sm:block border border-outline-variant/30">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-on-primary-container text-[20px]">speed</span>
+                </div>
+                <div>
+                  <div class="font-label text-[11px] uppercase tracking-wider text-outline font-semibold">Sub-Millisecond SIMD</div>
+                  <div class="font-headline text-on-surface text-sm font-medium leading-tight mt-0.5">Automated batch downsampling with zero compression artifacts.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Divider -->
+      <div class="w-full h-px bg-gradient-to-r from-transparent via-outline-variant/30 to-transparent"></div>
+
+      <!-- Core Visual Workflow: PHOTOS -> PROCESSING -> RESIZE -> ORGANIZE -> ZIP -> DOWNLOAD -->
+      <section id="workflow" class="w-full px-6 lg:px-12 py-28 bg-surface-container-low relative">
+        <div class="max-w-7xl mx-auto flex flex-col gap-16">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div class="max-w-xl">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-[2px] bg-primary"></span>
+                <span class="font-label text-xs uppercase tracking-[0.2em] text-primary font-semibold">Architecture & Pipeline</span>
+              </div>
+              <h2 class="font-headline text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight">
+                Streamlined for <span class="text-primary italic">Maximum Efficiency</span>
+              </h2>
+              <p class="font-body text-on-surface-variant text-base sm:text-lg leading-relaxed mt-3">
+                Three frictionless steps between your raw photo folders and production-ready visual assets.
+              </p>
+            </div>
+            <div class="hidden md:flex items-center gap-2 bg-surface px-4 py-2 rounded-full border border-outline-variant/40 shadow-sm font-mono text-xs text-on-surface-variant">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>PHOTOS ➔ PROCESS ➔ RESIZE ➔ ZIP</span>
+            </div>
+          </div>
+
+          <!-- Bento Grid Steps -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Step 1: Add Photos -->
+            <div class="flex flex-col bg-surface-container-lowest rounded-2xl p-8 sm:p-10 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group border border-outline-variant/20">
+              <div class="absolute -right-8 -top-8 text-[110px] font-headline text-surface-container-high font-bold opacity-40 group-hover:text-primary/10 transition-colors pointer-events-none select-none">
+                1
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-secondary-container flex items-center justify-center mb-6 relative z-10 text-primary">
+                <span class="material-symbols-outlined text-3xl">cloud_upload</span>
+              </div>
+              <div class="font-label text-xs uppercase tracking-widest text-primary font-semibold mb-1 relative z-10">01 / INGESTION</div>
+              <h3 class="font-headline text-2xl text-on-surface mb-3 relative z-10">Add Photos & Folders</h3>
+              <p class="font-body text-on-surface-variant text-sm leading-relaxed relative z-10 mb-6">
+                Drag and drop individual images, full multi-level folders, or entire ZIP archives. Instant preview thumbnails render in milliseconds.
+              </p>
+              <div class="mt-auto pt-6 border-t border-surface-variant border-dashed">
+                <div class="w-full h-24 bg-surface rounded-xl border-2 border-dashed border-outline-variant flex flex-col items-center justify-center gap-1 group-hover:bg-secondary-container/20 group-hover:border-primary transition-colors">
+                  <span class="material-symbols-outlined text-outline group-hover:text-primary text-2xl">add_photo_alternate</span>
+                  <span class="font-label text-xs text-on-surface-variant">Drop Folders or ZIP files</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Pick Resize Rules -->
+            <div class="flex flex-col bg-surface-container-lowest rounded-2xl p-8 sm:p-10 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group border border-outline-variant/20">
+              <div class="absolute -right-8 -top-8 text-[110px] font-headline text-surface-container-high font-bold opacity-40 group-hover:text-primary/10 transition-colors pointer-events-none select-none">
+                2
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-tertiary-container flex items-center justify-center mb-6 relative z-10 text-tertiary">
+                <span class="material-symbols-outlined text-3xl">tune</span>
+              </div>
+              <div class="font-label text-xs uppercase tracking-widest text-tertiary font-semibold mb-1 relative z-10">02 / OPTIMIZATION</div>
+              <h3 class="font-headline text-2xl text-on-surface mb-3 relative z-10">Pick Resize Rules</h3>
+              <p class="font-body text-on-surface-variant text-sm leading-relaxed relative z-10 mb-6">
+                Set exact dimensions, aspect ratios, or target file size (&lt; 100 KB). Convert on-the-fly to modern WebP, JPG, PNG, or AVIF formats.
+              </p>
+              <div class="mt-auto pt-6 border-t border-surface-variant border-dashed flex flex-col gap-2.5">
+                <div class="flex items-center justify-between text-xs font-label text-on-surface-variant">
+                  <span>Output Dimensions</span>
+                  <span class="bg-surface px-2.5 py-1 rounded-md border border-outline-variant font-mono font-semibold text-on-surface">1920 × 1080 px</span>
+                </div>
+                <div class="flex items-center justify-between text-xs font-label text-on-surface-variant">
+                  <span>Format Conversion</span>
+                  <div class="flex gap-1.5">
+                    <span class="bg-primary/10 text-primary font-bold px-2 py-0.5 rounded text-[11px]">JPG</span>
+                    <span class="bg-surface px-2 py-0.5 rounded text-[11px] border border-outline-variant">WEBP</span>
+                    <span class="bg-surface px-2 py-0.5 rounded text-[11px] border border-outline-variant">PNG</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Download ZIP -->
+            <div class="flex flex-col bg-primary rounded-2xl p-8 sm:p-10 shadow-md hover:shadow-lg transition-all duration-300 relative overflow-hidden group text-on-primary">
+              <div class="absolute -right-8 -top-8 text-[110px] font-headline text-primary-fixed-dim font-bold opacity-20 pointer-events-none select-none">
+                3
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-on-primary/20 flex items-center justify-center mb-6 relative z-10 backdrop-blur-sm">
+                <span class="material-symbols-outlined text-3xl">folder_zip</span>
+              </div>
+              <div class="font-label text-xs uppercase tracking-widest text-primary-fixed-dim font-semibold mb-1 relative z-10">03 / EXPORT</div>
+              <h3 class="font-headline text-2xl text-on-primary mb-3 relative z-10">Download Batch ZIP</h3>
+              <p class="font-body text-on-primary-container text-sm leading-relaxed relative z-10 mb-6">
+                Download your entire processed batch in a single structured ZIP archive, preserving original names and folder directories.
+              </p>
+              <div class="mt-auto pt-6 border-t border-primary-fixed-dim/30 border-dashed relative z-10">
+                <div class="flex items-center gap-3 bg-on-primary/10 rounded-xl p-3 backdrop-blur-sm">
+                  <span class="material-symbols-outlined text-2xl">archive</span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-xs font-semibold">batch_resized_assets.zip</span>
+                    <span class="font-mono text-[10px] text-primary-fixed-dim">Instant Download • Zero Loss</span>
+                  </div>
+                  <span class="material-symbols-outlined ml-auto text-xl group-hover:translate-y-0.5 transition-transform">download</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Speed & Deep-Tech Quality Section -->
+      <section class="w-full px-6 lg:px-12 py-32 bg-surface">
+        <div class="max-w-7xl mx-auto flex flex-col gap-20">
+          <div class="flex flex-col md:flex-row gap-10 justify-between items-start">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-[2px] bg-tertiary"></span>
+                <span class="font-label text-xs uppercase tracking-[0.2em] text-tertiary font-semibold">Engine Precision</span>
+              </div>
+              <h2 class="font-headline text-3xl sm:text-4xl lg:text-5xl text-on-surface max-w-lg leading-tight">
+                Uncompromising <span class="text-tertiary">Fidelity</span> & Speed
+              </h2>
+            </div>
+            <p class="font-body text-on-surface-variant max-w-md text-base sm:text-lg leading-relaxed pt-2">
+              Our proprietary downsampling algorithms ensure that resolution scaling never sacrifices sharpness, maintaining the archival clarity of your master assets.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Card 1: Lanczos -->
+            <div class="bg-surface-container-low p-8 sm:p-10 rounded-2xl flex flex-col gap-5 group hover:bg-surface-container transition-colors duration-500 border border-outline-variant/20">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-500">
+                <span class="material-symbols-outlined text-3xl">high_quality</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-2xl text-on-surface mb-3">Lanczos Resampling</h3>
+                <p class="font-body text-on-surface-variant text-sm leading-relaxed">
+                  Utilizes a 3-lobed windowed sinc filter for superior edge preservation and minimal aliasing artifacts during aggressive scaling down.
+                </p>
+              </div>
+            </div>
+
+            <!-- Card 2: Parallel SIMD -->
+            <div class="bg-surface-container-low p-8 sm:p-10 rounded-2xl flex flex-col gap-5 group hover:bg-surface-container transition-colors duration-500 border border-outline-variant/20">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-500">
+                <span class="material-symbols-outlined text-3xl">bolt</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-2xl text-on-surface mb-3">Parallel SIMD Execution</h3>
+                <p class="font-body text-on-surface-variant text-sm leading-relaxed">
+                  Batch processing is distributed across available CPU hardware threads, transforming hours of manual editing into seconds of automated throughput.
+                </p>
+              </div>
+            </div>
+
+            <!-- Card 3: Smart Cropping -->
+            <div class="bg-surface-container-low p-8 sm:p-10 rounded-2xl flex flex-col gap-5 group hover:bg-surface-container transition-colors duration-500 border border-outline-variant/20">
+              <div class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-500">
+                <span class="material-symbols-outlined text-3xl">aspect_ratio</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-2xl text-on-surface mb-3">Smart Focal Cropping</h3>
+                <p class="font-body text-on-surface-variant text-sm leading-relaxed">
+                  Content-aware focal point detection ensures that subjects remain centered and pristine, even when aspect ratios are drastically transformed.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy First Section -->
+      <section class="w-full px-6 lg:px-12 py-32 bg-inverse-surface text-inverse-on-surface">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+          <div class="order-2 lg:order-1 relative">
+            <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden relative border border-white/10 shadow-2xl">
+              <div class="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-80" style="background-image: url('/assets/images/privacy-security-bg.jpg')"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface via-transparent to-transparent"></div>
+            </div>
+            <div class="absolute -right-6 top-1/4 bg-primary text-on-primary p-6 rounded-2xl max-w-[220px] shadow-2xl hidden md:block transform rotate-2">
+              <span class="material-symbols-outlined text-4xl mb-3 block">lock</span>
+              <p class="font-label text-xs uppercase tracking-widest leading-tight font-semibold">Zero-Knowledge Architecture</p>
+            </div>
+          </div>
+          <div class="order-1 lg:order-2 flex flex-col gap-8">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-[2px] bg-inverse-primary"></span>
+              <span class="font-label text-xs uppercase tracking-[0.2em] text-outline-variant font-semibold">Security Protocol</span>
+            </div>
+            <h2 class="font-headline text-4xl lg:text-5xl leading-tight">
+              Absolute Privacy.<br/>
+              <span class="text-inverse-primary">No Exceptions.</span>
+            </h2>
+            <div class="flex flex-col gap-6 pt-2">
+              <div class="flex gap-4">
+                <span class="material-symbols-outlined text-inverse-primary text-2xl mt-0.5">check_circle</span>
+                <div>
+                  <h4 class="font-label text-lg font-semibold mb-1">100% In-Browser Execution</h4>
+                  <p class="font-body text-outline-variant text-sm leading-relaxed">Your photos never leave your device. All computations, resizing, and ZIP archiving execute locally in your browser memory.</p>
+                </div>
+              </div>
+              <div class="flex gap-4">
+                <span class="material-symbols-outlined text-inverse-primary text-2xl mt-0.5">check_circle</span>
+                <div>
+                  <h4 class="font-label text-lg font-semibold mb-1">Zero Server Storage</h4>
+                  <p class="font-body text-outline-variant text-sm leading-relaxed">We never upload, retain, cache, or inspect your image files. Once you close the tab, all memory is immediately reclaimed.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Official Windows Desktop Software Download Card -->
+      <section class="w-full px-6 lg:px-12 py-20 bg-gradient-to-r from-surface-container via-surface-container-low to-surface-container-high border-y border-outline-variant/30">
+        <div class="max-w-6xl mx-auto rounded-3xl p-8 sm:p-12 bg-surface-container-lowest border border-primary/20 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-10">
+          <div class="flex flex-col gap-4 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-mono text-xs font-bold w-fit border border-cyan-500/30">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+              <span>OFFICIAL DESKTOP SOFTWARE • WINDOWS 10 / 11</span>
+            </div>
+            <h3 class="font-headline text-3xl sm:text-4xl text-on-surface font-bold leading-tight">
+              Download YK Photo Resize for Windows
+            </h3>
+            <p class="font-body text-on-surface-variant text-base leading-relaxed">
+              Install the standalone desktop workstation software directly on your PC. 1-click automatic setup creates your Desktop and Start Menu shortcuts, runs completely offline, and delivers ultra-fast batch processing without keeping browser tabs open.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-xs font-mono text-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-500 text-[18px]">check_circle</span>
+                <span>1-Click Installer (.exe)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-500 text-[18px]">check_circle</span>
+                <span>100% Offline Mode</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-500 text-[18px]">check_circle</span>
+                <span>Desktop Shortcut</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col items-center sm:items-start lg:items-center gap-3 shrink-0">
+            <a href="/downloads/YK-Photo-Resize-Setup.exe" download="YK-Photo-Resize-Setup.exe" class="inline-flex items-center gap-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-mono px-8 py-5 rounded-2xl text-base font-bold shadow-xl hover:shadow-cyan-500/25 transition-all duration-300 hover:scale-[1.03] no-underline">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+              <span>Download Setup (.exe)</span>
+              <span class="material-symbols-outlined text-[20px]">download</span>
+            </a>
+            <span class="text-[11px] font-mono text-on-surface-variant text-center">Version 2.0 • 64-bit • Direct Download (61 KB)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Launch Workstation CTA Section -->
+      <section class="w-full px-6 lg:px-12 py-32 bg-surface-container-lowest text-center relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10 flex flex-col items-center gap-8">
+          <div class="w-16 h-16 rounded-2xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-md">
+            <span class="material-symbols-outlined text-3xl">photo_library</span>
+          </div>
+          <h2 class="font-headline text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight font-semibold">
+            Ready to experience professional <br/>batch photo processing?
+          </h2>
+          <p class="font-body text-on-surface-variant text-base sm:text-lg max-w-xl leading-relaxed">
+            No sign-up required for instant basic batches. Launch the workstation now and resize thousands of photos in seconds.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="/workspace" class="inline-flex items-center gap-2 bg-primary text-on-primary font-label px-9 py-4 rounded-full text-base font-semibold shadow-md hover:shadow-xl hover:bg-primary-container transition-all no-underline">
+              <span>Open Workstation</span>
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </a>
+            <a href="/features" class="font-label px-7 py-4 text-on-surface rounded-full text-base font-medium hover:bg-surface-container transition-colors no-underline border border-outline-variant/40">
+              Explore All Features
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full bg-surface-container-low py-16 border-t border-outline-variant/20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-12">
+        <div class="max-w-xs">
+          <div class="flex items-center gap-2 text-xl font-headline font-bold text-primary mb-3">
+            <span class="material-symbols-outlined text-2xl">photo_size_select_large</span>
+            <span>YK Photo Resize</span>
+          </div>
+          <p class="text-on-surface-variant text-sm leading-relaxed">Professional-grade batch photo resizing and compression workstation engineered for zero privacy leakage.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-10">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-1 font-semibold">Tools</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/workspace">Workstation</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/bulk-resizer">Bulk Resizer 2.0</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/photo-matcher">Photo Matcher</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/features">Features</a>
+            <a class="text-sm font-semibold text-primary hover:underline no-underline transition-colors flex items-center gap-1" href="/downloads/YK-Photo-Resize-Setup.exe" download="YK-Photo-Resize-Setup.exe">
+              <span>Windows App (.exe)</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 font-bold border border-cyan-500/30">SETUP</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-1 font-semibold">Legal & Policies</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/about-us">About Us</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/privacy-policy">Privacy Policy</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/faq">FAQ</a>
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-1 font-semibold">Account</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/login">Login</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/signup">Sign Up</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline transition-colors" href="/admin">Admin Portal</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-outline/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center text-[12px] font-label text-outline uppercase tracking-wider gap-4">
+        <span>© 2026 YK Photo Resize. All Rights Reserved.</span>
+        <span>Developer: Yash Khade • yashkhade969@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./auth-client.js?v=20261027b"></script>
+  <script src="./assets/site-controls-client.js?v=20261027b"></script>
+  <script src="./assets/pwa-install.js?v=20261027b"></script>
+  <script>
+    // Upgrade older PWA workers that may still have a cached legacy Home page.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).catch(() => {});
+      }, { once: true });
+    }
+  </script>
+</body>
+</html>

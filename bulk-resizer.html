@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Bulk Resizer 2.0 | Multi-ZIP Archive Batch Image Processing</title>
+  <meta name="description" content="Process dozens of ZIP archives at once. Resize hundreds of images across multiple post folders with 1-to-1 archive structure preservation and instant master ZIP download." />
+  <link rel="canonical" href="https://ykphotoresize.in/bulk-resizer" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0; 
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.22); }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#094cb2",
+            "inverse-surface": "#303031",
+            "surface-container": "#efedee",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            outline: "#737784",
+            secondary: "#5a5f63",
+            "on-primary": "#ffffff",
+            "primary-container": "#3366cc",
+            "surface-container-high": "#e9e8e9",
+            tertiary: "#6d5e00",
+            "outline-variant": "#c3c6d5",
+            background: "#faf9fa",
+            surface: "#faf9fa",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#434653",
+            "surface-container-low": "#f5f3f4",
+          },
+          fontFamily: {
+            headline: ["Noto Serif", "serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Public Sans", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Serif:wght@100..900&family=Public+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="./assets/bulk-resizer-3d.css?v=20261027b" />
+
+  <style id="yk-auth-guard">
+    body > header, body > main, body > footer { display: none !important; }
+  </style>
+  <script src="./auth-client.js?v=20261027b"></script>
+  <script>
+    // Login Required: Authenticate to enter Bulk Resizer 2.0
+    window.authClient.protectRoute({ requireAuth: true });
+  </script>
+</head>
+<body class="bg-background font-body text-on-surface antialiased selection:bg-primary/10">
+
+  <!-- Authentication Gating Loading Screen -->
+  <div id="authLoadingScreen" class="fixed inset-0 z-[99999] bg-background flex flex-col items-center justify-center gap-4 transition-opacity duration-200">
+    <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-on-primary shadow-lg animate-pulse">
+      <span class="material-symbols-outlined text-2xl">lock</span>
+    </div>
+    <div class="flex items-center gap-2 text-on-surface font-headline font-semibold text-base">
+      <span>Checking Authentication</span>
+      <span class="inline-flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.4s]"></span>
+      </span>
+    </div>
+    <p class="text-xs font-label text-on-surface-variant">Verifying access credentials...</p>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a href="/" class="text-2xl font-headline font-bold text-primary tracking-tight no-underline flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
+            <span class="material-symbols-outlined text-[18px]">layers</span>
+          </div>
+          <span>YK<span class="text-on-surface">.Resize</span></span>
+        </a>
+        <nav class="hidden md:flex items-center gap-8">
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors no-underline" href="/">Home</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors no-underline" href="/workspace">Workstation</a>
+          <a class="text-[15px] font-label text-primary font-bold transition-colors no-underline flex items-center gap-1.5" href="/bulk-resizer">
+            <span>Bulk Resizer 2.0</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono font-bold bg-primary/10 text-primary">NEW</span>
+          </a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors no-underline" href="/photo-matcher">Photo Matcher</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors no-underline" href="/features">Features</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors no-underline" href="/faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <!-- Direct Windows EXE Download Button -->
+        <a href="/downloads/YK-Photo-Resize-Setup.exe" download="YK-Photo-Resize-Setup.exe" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition-all shadow-sm no-underline" title="Download Official Windows Installer (.exe)">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          <span>Download .EXE</span>
+        </a>
+        <!-- 1-Click PWA Desktop App Install -->
+        <button id="pwaInstallNavBtn" class="pwa-install-trigger hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold transition-all shadow-sm cursor-pointer" title="Install 1-Click Desktop App (100% Offline)">
+          <span class="material-symbols-outlined text-[16px]">download_for_offline</span>
+          <span>Install App</span>
+        </button>
+        <div id="navAuthShell" class="flex items-center gap-3">
+          <a href="/login" class="text-xs font-label uppercase tracking-wider text-on-surface-variant hover:text-primary transition-colors no-underline">Login</a>
+          <a href="/signup" class="bg-primary text-on-primary font-label px-5 py-2.5 rounded-full text-xs font-medium no-underline hover:bg-primary-container transition-all shadow-sm">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-28 pb-24 px-6 lg:px-12 min-h-screen">
+    <div class="max-w-7xl mx-auto flex flex-col gap-10">
+
+      <!-- Workspace Page Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/30 pb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-semibold mb-3">
+            <span class="material-symbols-outlined text-[16px]">dynamic_feed</span>
+            <span>Multi-ZIP Batch Engine</span>
+          </div>
+          <h1 class="text-4xl lg:text-5xl font-headline font-bold text-on-surface tracking-tight">Bulk Resizer 2.0</h1>
+          <p class="text-on-surface-variant font-body text-base max-w-2xl mt-2 leading-relaxed">
+            Resize hundreds of images across multiple post ZIP files in one go. Each ZIP is extracted, resized, and rebuilt independently (1 Input ZIP &rarr; 1 Output ZIP).
+          </p>
+        </div>
+      </div>
+
+      <!-- MAIN SECTION: UPLOAD & SETTINGS VIEW -->
+      <div id="uploadSection" class="flex flex-col gap-10">
+        
+        <!-- Top 3D Hero Dropzone -->
+        <div class="perspective-1000">
+          <div id="heroDropZone" class="dropzone-3d p-12 lg:p-16 rounded-3xl bg-surface-container-lowest border-2 border-dashed border-outline-variant/40 flex flex-col items-center justify-center text-center cursor-pointer group">
+            <input id="zipFilesInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" multiple class="hidden" />
+            
+            <div class="floating-3d-badge w-20 h-20 rounded-3xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-on-primary mb-6 shadow-xl shadow-primary/20">
+              <span class="material-symbols-outlined text-4xl">folder_zip</span>
+            </div>
+
+            <h3 class="text-2xl lg:text-3xl font-headline font-bold text-on-surface mb-2">
+              Drop ZIP files here
+            </h3>
+            <p class="text-on-surface-variant font-body text-sm max-w-md mb-6 leading-relaxed">
+              Upload multiple post archives (<code class="font-mono bg-surface-container px-1.5 py-0.5 rounded text-xs">Post_01.zip</code>, <code class="font-mono bg-surface-container px-1.5 py-0.5 rounded text-xs">Post_02.zip</code>, ...). All archives are processed in parallel.
+            </p>
+
+            <button type="button" class="btn-3d px-8 py-3.5 rounded-full bg-primary text-on-primary font-headline font-bold text-sm shadow-md hover:bg-primary-container transition-all flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              <span>Select ZIP Files</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Column Grid: Uploaded ZIPs List (Left 7) + Global Settings Panel (Right 5) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Left: Uploaded 3D ZIP Cards Grid -->
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <div id="uploadedZipsSection" style="display: none;" class="flex flex-col gap-4">
+              <div class="flex items-center justify-between border-b border-surface-container pb-3">
+                <div class="flex items-center gap-3">
+                  <span class="font-headline font-bold text-on-surface text-lg">Queued Archives</span>
+                  <span id="totalZipsCountBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary">0 ZIPs</span>
+                  <span id="totalImagesCountBadge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant">0 Images</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="addMoreZipsBtn" type="button" class="text-xs font-label text-primary hover:text-primary-container px-2.5 py-1 rounded hover:bg-primary/5 transition-colors">
+                    + Add More
+                  </button>
+                  <button id="clearAllZipsBtn" type="button" class="text-xs font-label text-red-600 hover:text-red-700 px-2.5 py-1 rounded hover:bg-red-50 transition-colors">
+                    Clear All
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dynamic 3D Cards Grid -->
+              <div id="zipCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Helpful Architecture Note -->
+            <div class="p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant/30 flex gap-4">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]">account_tree</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <h4 class="text-sm font-headline font-bold text-on-surface">1:1 Archive Relationship Guarantee</h4>
+                <p class="text-xs font-body text-on-surface-variant leading-relaxed">
+                  Every uploaded ZIP (<code class="font-mono text-[11px]">Post_01.zip</code>) remains separate. Subfolders and non-image files are preserved inside their respective archives without cross-archive merging.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Unified 3D Settings Panel -->
+          <div class="lg:col-span-5 flex flex-col gap-6 sticky top-28">
+            <div class="bg-surface-container-lowest rounded-3xl p-6 lg:p-8 shadow-xl shadow-outline/5 border border-outline-variant/30 flex flex-col gap-6">
+              
+              <div class="border-b border-surface-container pb-4">
+                <h3 class="text-xl font-headline font-bold text-on-surface">Universal Resize Settings</h3>
+                <p class="text-xs font-body text-on-surface-variant mt-1">
+                  These settings will be applied to all images across all uploaded ZIPs.
+                </p>
+              </div>
+
+              <!-- Scaling Method -->
+              <div class="flex flex-col gap-2">
+                <label class="text-xs font-label uppercase tracking-widest text-outline">Scaling Method</label>
+                <select id="scalingMethodSelect" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-2.5 px-3.5 rounded-xl border border-outline-variant/30 focus:border-primary outline-none">
+                  <option value="fit">Exact Dimensions / Fit Inside (W × H)</option>
+                  <option value="longest">Longest Side Bound</option>
+                  <option value="percentage">Percentage Scaling (%)</option>
+                  <option value="exact">Force Exact Dimensions</option>
+                </select>
+              </div>
+
+              <!-- Dimension Inputs -->
+              <div id="fitFields" class="flex items-center gap-3">
+                <div class="flex-1 relative">
+                  <input id="maxWidthInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-xl border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" value="1920"/>
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-label text-outline">W (px)</span>
+                </div>
+                <span class="text-outline text-sm material-symbols-outlined">close</span>
+                <div class="flex-1 relative">
+                  <input id="maxHeightInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-xl border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" value="1080"/>
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-label text-outline">H (px)</span>
+                </div>
+              </div>
+
+              <div id="percentageFields" style="display: none;" class="flex flex-col gap-1.5">
+                <label class="text-xs font-label uppercase tracking-widest text-outline">Percentage (%)</label>
+                <input id="percentageInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-xl border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" max="400" value="50"/>
+              </div>
+
+              <div id="longestFields" style="display: none;" class="flex flex-col gap-1.5">
+                <label class="text-xs font-label uppercase tracking-widest text-outline">Longest Side (px)</label>
+                <input id="longestSideInput" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-xl border border-outline-variant/30 focus:border-primary outline-none text-right" type="number" min="1" value="1200"/>
+              </div>
+
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="noUpscaleInput" checked type="checkbox" class="accent-primary w-3.5 h-3.5 rounded-sm" />
+                <span class="text-xs font-body text-on-surface-variant">Do not upscale smaller images</span>
+              </label>
+
+              <!-- Format & Quality -->
+              <div class="pt-4 border-t border-surface-container flex flex-col gap-5">
+                <div class="flex flex-col gap-2">
+                  <label class="text-xs font-label uppercase tracking-widest text-outline">Target Format</label>
+                  <select id="formatSelect" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-2.5 px-3.5 rounded-xl border border-outline-variant/30 focus:border-primary outline-none">
+                    <option value="jpeg">JPEG (Universal Compatibility)</option>
+                    <option value="png">PNG (Lossless Alpha)</option>
+                    <option value="webp">WebP (High Efficiency)</option>
+                    <option value="keep">Keep Original Format</option>
+                  </select>
+                </div>
+
+                <div id="qualityField" class="flex flex-col gap-2">
+                  <div class="flex justify-between items-center text-xs">
+                    <span class="font-label uppercase tracking-widest text-outline">Output Quality</span>
+                    <span id="qualityValue" class="font-mono font-bold text-primary">80%</span>
+                  </div>
+                  <input id="qualityInput" class="w-full h-1.5 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary" max="100" min="1" type="range" value="80"/>
+                </div>
+
+                <label id="backgroundField" class="flex items-center justify-between text-xs font-label text-on-surface">
+                  <span>JPEG Background Fill</span>
+                  <input id="backgroundInput" type="color" value="#ffffff" class="w-8 h-8 rounded-lg border-none cursor-pointer bg-transparent" />
+                </label>
+
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-xs font-label uppercase tracking-widest text-outline">Filename Suffix (Optional)</label>
+                  <input id="suffixInput" class="w-full bg-surface-container-low text-on-surface font-mono text-xs py-2 px-3 rounded-xl border border-outline-variant/30 focus:border-primary outline-none" type="text" placeholder="e.g. resized" />
+                </div>
+              </div>
+
+              <!-- Primary Action Button -->
+              <button id="startBulkProcessBtn" disabled class="btn-3d w-full mt-4 py-4 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-base shadow-lg shadow-primary/25 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2" type="button">
+                <span>Start Bulk Processing</span>
+                <span class="material-symbols-outlined text-[20px]">bolt</span>
+              </button>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- PROCESSING DASHBOARD (Active during execution) -->
+      <div id="processingDashboard" style="display: none;" class="flex flex-col gap-8">
+        
+        <div class="bg-surface-container-lowest rounded-3xl p-8 lg:p-12 shadow-2xl border border-outline-variant/30 flex flex-col gap-8">
+          
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-surface-container pb-6">
+            <div>
+              <span class="text-xs font-mono uppercase font-bold text-primary tracking-widest">Live Execution Engine</span>
+              <h2 class="text-2xl lg:text-3xl font-headline font-bold text-on-surface mt-1">Processing Bulk Archives...</h2>
+            </div>
+            <div class="flex items-center gap-6">
+              <div class="text-right">
+                <span class="text-xs font-label text-outline block">Archives</span>
+                <strong id="overallZipsProgressText" class="text-base font-mono text-on-surface">0 / 0 ZIPs</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-label text-outline block">Images Resized</span>
+                <strong id="overallImagesProgressText" class="text-base font-mono text-primary">0 / 0 images</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="flex flex-col gap-2">
+            <div class="flex justify-between items-center text-sm font-mono">
+              <span class="text-on-surface font-semibold">Overall Progress</span>
+              <span id="overallPercentText" class="text-primary font-bold text-lg">0%</span>
+            </div>
+            <div class="w-full bg-surface-container-high h-3.5 rounded-full overflow-hidden p-0.5">
+              <div id="overallProgressBar" class="progress-bar-glow bg-gradient-to-r from-primary to-primary-container h-full rounded-full transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 3D Pipeline Stages Visualizer -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
+            <div id="stageExtract" class="pipeline-stage p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 flex items-center gap-3">
+              <div class="stage-icon w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                <span class="material-symbols-outlined text-[18px]">folder_open</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-label text-outline uppercase block">Stage 1</span>
+                <strong class="text-xs font-headline font-bold text-on-surface">ZIP Extraction</strong>
+              </div>
+            </div>
+
+            <div id="stageResize" class="pipeline-stage p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 flex items-center gap-3">
+              <div class="stage-icon w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                <span class="material-symbols-outlined text-[18px]">aspect_ratio</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-label text-outline uppercase block">Stage 2</span>
+                <strong class="text-xs font-headline font-bold text-on-surface">SIMD Resize</strong>
+              </div>
+            </div>
+
+            <div id="stageRebuild" class="pipeline-stage p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 flex items-center gap-3">
+              <div class="stage-icon w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                <span class="material-symbols-outlined text-[18px]">account_tree</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-label text-outline uppercase block">Stage 3</span>
+                <strong class="text-xs font-headline font-bold text-on-surface">Folder Preserve</strong>
+              </div>
+            </div>
+
+            <div id="stagePackage" class="pipeline-stage p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 flex items-center gap-3">
+              <div class="stage-icon w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                <span class="material-symbols-outlined text-[18px]">archive</span>
+              </div>
+              <div>
+                <span class="text-[11px] font-label text-outline uppercase block">Stage 4</span>
+                <strong class="text-xs font-headline font-bold text-on-surface">ZIP Rebuild</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Active Items -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 rounded-2xl bg-surface-container-low/50 border border-outline-variant/20 text-xs font-mono">
+            <div class="flex items-center gap-2 truncate">
+              <span class="text-outline">Current Archive:</span>
+              <strong id="currentZipLabel" class="text-on-surface truncate">Preparing...</strong>
+            </div>
+            <div class="flex items-center gap-2 truncate">
+              <span class="text-outline">Current Photo:</span>
+              <strong id="currentFileLabel" class="text-primary truncate">Extracting...</strong>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- COMPLETION & EXPORT HUB (Active upon finish) -->
+      <div id="completionHub" style="display: none;" class="flex flex-col gap-8">
+        
+        <div class="bg-surface-container-lowest rounded-3xl p-8 lg:p-12 shadow-2xl border border-emerald-500/20 flex flex-col items-center text-center gap-6">
+          
+          <div class="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center border border-emerald-500/20 shadow-lg shadow-emerald-500/10">
+            <span class="material-symbols-outlined text-4xl">task_alt</span>
+          </div>
+
+          <div>
+            <h2 id="completedSummaryHeadline" class="text-2xl lg:text-3xl font-headline font-bold text-on-surface">
+              Bulk Processing Complete
+            </h2>
+            <p id="completedSummaryDetails" class="text-sm font-body text-on-surface-variant mt-2 max-w-lg">
+              All post archives have been resized with nested folder structures preserved.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-4 mt-2">
+            <button id="downloadAllZipsBtn" type="button" class="btn-3d px-8 py-4 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-base shadow-xl shadow-primary/25 cursor-pointer flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[22px]">download_for_offline</span>
+              <span>Download All ZIPs (Master Archive)</span>
+            </button>
+            <button id="processMoreZipsBtn" type="button" class="px-6 py-4 rounded-2xl bg-surface-container-high text-on-surface font-headline font-bold text-sm hover:bg-surface-container-highest transition-all cursor-pointer">
+              Process More ZIPs
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Individual Output Cards Grid -->
+        <div class="flex flex-col gap-4">
+          <h3 class="text-lg font-headline font-bold text-on-surface border-b border-surface-container pb-3">
+            Individual Output Archives
+          </h3>
+          <div id="outputCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Editorial Footer -->
+  <footer class="w-full bg-surface-container-low py-16 mt-20 border-t border-outline-variant/20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-12">
+        <div class="max-w-xs">
+          <div class="text-xl font-headline font-bold text-primary mb-4">YK Photo Resize</div>
+          <p class="text-on-surface-variant text-sm leading-relaxed">The digital curator for the modern visual scholar. Precision batch image processing.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Tools</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/workspace">Workstation</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/bulk-resizer">Bulk Resizer 2.0</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/photo-matcher">Photo Matcher</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/features">Features</a>
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Legal & About</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/about-us">About Us</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/privacy-policy">Privacy Policy</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/faq">FAQ</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-outline/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center text-[12px] font-label text-outline uppercase tracking-wider gap-4">
+        <span>&copy; 2026 YK Photo Resize. All Rights Reserved.</span>
+        <span>Developer: Yash Khade &bull; yashkhade969@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-[99999] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script src="/assets/fflate.min.js?v=20261027b"></script>
+  <script>if (typeof fflate === "undefined") { document.write('<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.min.js"><\\/script>'); }</script>
+  <script src="/assets/bulk-resizer-ai-helper.js?v=20261127a"></script>
+  <script src="/bulk-resizer.js?v=20261027b"></script>
+  <script src="/assets/pwa-install.js?v=20261027b"></script>
+</body>
+</html>

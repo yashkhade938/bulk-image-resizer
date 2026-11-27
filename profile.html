@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>User Profile & Archives | YK Photo Resize</title>
+  <meta name="description" content="Manage your editorial profile, batch history, custom export presets, and account security." />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="canonical" href="https://ykphotoresize.in/profile" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0; 
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.22); }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#094cb2",
+            "inverse-surface": "#303031",
+            "surface-container": "#efedee",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            outline: "#737784",
+            secondary: "#5a5f63",
+            "on-tertiary-container": "#4a3f00",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#00419d",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed": "#211b00",
+            "primary-container": "#3366cc",
+            "on-secondary-fixed-variant": "#42474b",
+            "surface-container-high": "#e9e8e9",
+            "on-tertiary-fixed-variant": "#524600",
+            tertiary: "#6d5e00",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#606569",
+            "outline-variant": "#c3c6d5",
+            "on-primary-fixed": "#001946",
+            "surface-container-highest": "#e3e2e3",
+            background: "#faf9fa",
+            "on-primary-container": "#e7ebff",
+            "primary-fixed": "#d9e2ff",
+            "on-background": "#1b1c1d",
+            "surface-tint": "#2259bf",
+            "surface-container-low": "#f5f3f4",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e3e2e3",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#c2c7cc",
+            "tertiary-fixed-dim": "#dcc661",
+            "tertiary-fixed": "#f9e37a",
+            "surface-dim": "#dbdadb",
+            "tertiary-container": "#bfab49",
+            surface: "#faf9fa",
+            "inverse-on-surface": "#f2f0f1",
+            "on-secondary-fixed": "#171c20",
+            "inverse-primary": "#b1c5ff",
+            "secondary-fixed": "#dfe3e8",
+            "secondary-container": "#dfe3e8",
+            error: "#ba1a1a",
+            "surface-bright": "#faf9fa",
+            "on-surface-variant": "#434653",
+            "on-surface": "#1b1c1d",
+            "primary-fixed-dim": "#b1c5ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            full: "0.75rem"
+          },
+          fontFamily: {
+            headline: ["Noto Serif", "serif"],
+            display: ["Noto Serif", "serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Public Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Serif:wght@100..900&family=Public+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+  <style id="yk-auth-guard">
+    body > header, body > main, body > footer { display: none !important; }
+  </style>
+  <script src="./auth-client.js?v=20261027b"></script>
+  <script>
+    // Login Required: Authenticate to enter profile
+    window.authClient.protectRoute({ requireAuth: true });
+  </script>
+</head>
+<body class="bg-background font-body text-on-surface antialiased">
+
+  <!-- Authentication Gating Loading Screen (State 1) -->
+  <div id="authLoadingScreen" class="fixed inset-0 z-[99999] bg-background flex flex-col items-center justify-center gap-4 transition-opacity duration-200">
+    <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-on-primary shadow-lg animate-pulse">
+      <span class="material-symbols-outlined text-2xl">lock</span>
+    </div>
+    <div class="flex items-center gap-2 text-on-surface font-headline font-semibold text-base">
+      <span>Checking Authentication</span>
+      <span class="inline-flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.4s]"></span>
+      </span>
+    </div>
+    <p class="text-xs font-label text-on-surface-variant">Verifying access credentials...</p>
+  </div>
+  
+  <!-- Alexandria Top Navigation -->
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-12">
+        <a href="/" class="text-2xl font-headline font-bold text-primary tracking-tight no-underline">
+          YK<span class="text-on-surface">.Resize</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-10">
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/">Home</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/workspace">Workstation</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/photo-matcher">Photo Matcher</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/features">Features</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="navAuthShell" class="flex items-center gap-3">
+          <button id="logoutBtnTop" onclick="window.authClient.logout()" class="text-xs font-label uppercase tracking-wider text-red-600 hover:text-red-700 transition-colors cursor-pointer bg-transparent border-none">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-20">
+    <div class="w-full max-w-7xl mx-auto px-6 lg:px-12 flex flex-col gap-16 py-12">
+      
+      <!-- Profile Header -->
+      <header class="w-full flex flex-col lg:flex-row gap-12 items-start justify-between relative z-10">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-primary/5 rounded-full blur-[80px] pointer-events-none"></div>
+        <div class="flex flex-col md:flex-row items-start md:items-center gap-8 relative z-10">
+          <div id="avatarBadge" class="w-28 h-28 md:w-36 md:h-36 rounded-3xl overflow-hidden shadow-2xl relative shrink-0 -rotate-2 transition-transform hover:rotate-0 duration-500 bg-primary flex items-center justify-center text-on-primary text-4xl font-headline font-bold uppercase">
+            YK
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-xs uppercase tracking-[0.2em] text-primary font-bold">The Digital Curator</span>
+            <h1 id="headerUserName" class="font-headline text-4xl md:text-6xl text-on-surface tracking-tight leading-none">Website User</h1>
+            <p id="headerUserEmail" class="font-mono text-sm text-on-surface-variant mt-1">user@ykphotoresize.in</p>
+          </div>
+        </div>
+        
+        <div class="flex flex-wrap gap-8 lg:gap-12 relative z-10">
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-4xl text-on-surface">Unlimited</span>
+            <span class="font-label text-xs uppercase tracking-widest text-outline">Batch Engine</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-4xl text-on-surface text-primary">0ms</span>
+            <span class="font-label text-xs uppercase tracking-widest text-outline">Cloud Latency</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-4xl text-tertiary">100<span class="text-xl text-tertiary-container font-body">%</span></span>
+            <span class="font-label text-xs uppercase tracking-widest text-outline">Privacy First</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Split Layout: Account Settings (8 cols) + Presets & Storage (4 cols) -->
+      <div class="w-full grid grid-cols-1 xl:grid-cols-12 gap-12 items-start relative z-10">
+        
+        <!-- Left: Account Details & Password Forms -->
+        <div class="xl:col-span-8 flex flex-col gap-10">
+          
+          <!-- Identity Form -->
+          <section class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm border border-outline-variant/30">
+            <div class="border-b border-surface-container pb-4 mb-6">
+              <h2 class="text-2xl font-headline font-bold text-on-surface">Curator Profile Details</h2>
+              <p class="text-xs font-body text-on-surface-variant mt-1">Update your account name and email address.</p>
+            </div>
+
+            <div id="profileMsg" class="hidden p-3 rounded-xl text-xs font-body mb-4"></div>
+
+            <form id="profileForm" class="flex flex-col gap-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">Full Name</label>
+                  <input id="profileName" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-3 px-4 rounded-xl border border-outline-variant/30 focus:border-primary outline-none" type="text" placeholder="Your Name" />
+                </div>
+                <div>
+                  <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">Email Address</label>
+                  <input id="profileEmail" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-3 px-4 rounded-xl border border-outline-variant/30 focus:border-primary outline-none" type="email" placeholder="you@domain.com" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end pt-2">
+                <button id="saveProfileBtn" type="submit" class="bg-primary text-on-primary font-label text-xs uppercase tracking-wider px-6 py-3 rounded-full hover:bg-primary-container transition-all cursor-pointer">
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Password Change Form -->
+          <section class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm border border-outline-variant/30">
+            <div class="border-b border-surface-container pb-4 mb-6">
+              <h2 class="text-2xl font-headline font-bold text-on-surface">Security & Password</h2>
+              <p class="text-xs font-body text-on-surface-variant mt-1">Ensure your account uses a secure 8+ character password.</p>
+            </div>
+
+            <div id="passwordMsg" class="hidden p-3 rounded-xl text-xs font-body mb-4"></div>
+
+            <form id="passwordForm" class="flex flex-col gap-6">
+              <div>
+                <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">Current Password</label>
+                <input id="currentPassword" required class="w-full bg-surface-container-low text-on-surface font-body text-sm py-3 px-4 rounded-xl border border-outline-variant/30 focus:border-primary outline-none" type="password" />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">New Password</label>
+                  <input id="newPassword" required minlength="8" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-3 px-4 rounded-xl border border-outline-variant/30 focus:border-primary outline-none" type="password" />
+                </div>
+                <div>
+                  <label class="block text-xs font-label uppercase tracking-widest text-outline mb-2">Confirm New Password</label>
+                  <input id="confirmNewPassword" required minlength="8" class="w-full bg-surface-container-low text-on-surface font-body text-sm py-3 px-4 rounded-xl border border-outline-variant/30 focus:border-primary outline-none" type="password" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end pt-2">
+                <button id="updatePasswordBtn" type="submit" class="bg-gradient-to-r from-primary to-primary-container text-on-primary font-label text-xs uppercase tracking-wider px-6 py-3 rounded-full hover:shadow-md transition-all cursor-pointer">
+                  Update Password
+                </button>
+              </div>
+            </form>
+          </section>
+
+        </div>
+
+        <!-- Right: Curated Presets & Engine Info -->
+        <div class="xl:col-span-4 flex flex-col gap-8">
+          
+          <!-- Launch Workspace Card -->
+          <div class="bg-surface-container-high rounded-2xl p-8 flex flex-col gap-6 shadow-sm relative overflow-hidden group">
+            <div class="w-16 h-16 bg-surface-container-lowest rounded-2xl flex items-center justify-center text-primary shadow-sm">
+              <span class="material-symbols-outlined text-3xl">terminal</span>
+            </div>
+            <div>
+              <h3 class="font-headline text-2xl text-on-surface mb-2">Instant Workstation</h3>
+              <p class="font-body text-on-surface-variant text-sm leading-relaxed">
+                Launch the client-side batch processing workstation to resize, rename, and zip massive image directories.
+              </p>
+            </div>
+            <a href="/workspace" class="w-full py-4 bg-gradient-to-r from-primary to-primary-container text-on-primary font-label uppercase tracking-[0.15em] text-xs text-center rounded-xl hover:shadow-lg transition-all font-semibold no-underline">
+              Launch Workstation
+            </a>
+          </div>
+
+          <!-- Curated Formats List -->
+          <div class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm border border-outline-variant/30">
+            <div class="flex justify-between items-center mb-6 border-b border-surface-container pb-4">
+              <h3 class="font-headline text-xl text-on-surface">Standard Presets</h3>
+              <span class="material-symbols-outlined text-outline text-[20px]">tune</span>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="p-4 bg-surface-container-low rounded-xl flex items-center justify-between">
+                <div>
+                  <div class="font-headline text-sm font-semibold text-on-surface">Web Standard (1080p)</div>
+                  <div class="font-mono text-[11px] text-outline">1920x1080 • WebP • 85%</div>
+                </div>
+                <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+              </div>
+              <div class="p-4 bg-surface-container-low rounded-xl flex items-center justify-between">
+                <div>
+                  <div class="font-headline text-sm font-semibold text-on-surface">Govt / Exam Standard</div>
+                  <div class="font-mono text-[11px] text-outline">Original Dimensions • JPEG • Flat ZIP</div>
+                </div>
+                <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Editorial Footer -->
+  <footer class="w-full bg-surface-container-low py-16 mt-20 border-t border-outline-variant/20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-12">
+        <div class="max-w-xs">
+          <div class="text-xl font-headline font-bold text-primary mb-4">YK Photo Resize</div>
+          <p class="text-on-surface-variant text-sm leading-relaxed">The digital curator for the modern visual scholar. Precision batch image processing.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Tools</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/workspace">Workstation</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/photo-matcher">Photo Matcher</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/features">Features</a>
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Legal & About</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/about-us">About Us</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/privacy-policy">Privacy Policy</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/faq">FAQ</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-outline/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center text-[12px] font-label text-outline uppercase tracking-wider gap-4">
+        <span>© 2026 YK Photo Resize. All Rights Reserved.</span>
+        <span>Developer: Yash Khade • yashkhade969@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Protect route: require login to view profile
+      if (window.authClient) {
+        window.authClient.protectRoute({ requireAuth: true });
+        
+        const user = await window.authClient.getProfile();
+        if (user) {
+          const initials = (user.name || user.email || 'YK').substring(0, 2).toUpperCase();
+          const displayName = user.name || user.email.split('@')[0];
+          
+          if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = displayName;
+          if (document.getElementById('headerUserEmail')) document.getElementById('headerUserEmail').textContent = user.email || '';
+          if (document.getElementById('avatarBadge')) document.getElementById('avatarBadge').textContent = initials;
+          if (document.getElementById('profileName')) document.getElementById('profileName').value = user.name || '';
+          if (document.getElementById('profileEmail')) document.getElementById('profileEmail').value = user.email || '';
+        }
+      }
+
+      // Profile update form handler
+      const profileForm = document.getElementById('profileForm');
+      const profileMsg = document.getElementById('profileMsg');
+      const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+      if (profileForm) {
+        profileForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          profileMsg.className = 'hidden p-3 rounded-xl text-xs font-body mb-4';
+          
+          const name = document.getElementById('profileName').value.trim();
+          const email = document.getElementById('profileEmail').value.trim();
+
+          try {
+            saveProfileBtn.disabled = true;
+            saveProfileBtn.textContent = 'Saving...';
+            
+            const updated = await window.authClient.updateProfile({ name, email });
+            profileMsg.textContent = 'Profile details updated successfully.';
+            profileMsg.className = 'p-3 rounded-xl text-xs font-body mb-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700';
+            
+            if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = updated.name;
+            if (document.getElementById('headerUserEmail')) document.getElementById('headerUserEmail').textContent = updated.email;
+          } catch (err) {
+            profileMsg.textContent = err.message || 'Failed to update profile.';
+            profileMsg.className = 'p-3 rounded-xl text-xs font-body mb-4 bg-red-500/10 border border-red-500/20 text-red-700';
+          } finally {
+            saveProfileBtn.disabled = false;
+            saveProfileBtn.textContent = 'Save Changes';
+          }
+        });
+      }
+
+      // Password update form handler
+      const passwordForm = document.getElementById('passwordForm');
+      const passwordMsg = document.getElementById('passwordMsg');
+      const updatePasswordBtn = document.getElementById('updatePasswordBtn');
+
+      if (passwordForm) {
+        passwordForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          passwordMsg.className = 'hidden p-3 rounded-xl text-xs font-body mb-4';
+
+          const currentPassword = document.getElementById('currentPassword').value;
+          const newPassword = document.getElementById('newPassword').value;
+          const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+          if (newPassword.length < 8) {
+            passwordMsg.textContent = 'New password must be at least 8 characters long.';
+            passwordMsg.className = 'p-3 rounded-xl text-xs font-body mb-4 bg-red-500/10 border border-red-500/20 text-red-700';
+            return;
+          }
+
+          if (newPassword !== confirmNewPassword) {
+            passwordMsg.textContent = 'New passwords do not match.';
+            passwordMsg.className = 'p-3 rounded-xl text-xs font-body mb-4 bg-red-500/10 border border-red-500/20 text-red-700';
+            return;
+          }
+
+          try {
+            updatePasswordBtn.disabled = true;
+            updatePasswordBtn.textContent = 'Updating...';
+
+            await window.authClient.changePassword(currentPassword, newPassword);
+            passwordMsg.textContent = 'Password changed successfully.';
+            passwordMsg.className = 'p-3 rounded-xl text-xs font-body mb-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700';
+            passwordForm.reset();
+          } catch (err) {
+            passwordMsg.textContent = err.message || 'Failed to update password.';
+            passwordMsg.className = 'p-3 rounded-xl text-xs font-body mb-4 bg-red-500/10 border border-red-500/20 text-red-700';
+          } finally {
+            updatePasswordBtn.disabled = false;
+            updatePasswordBtn.textContent = 'Update Password';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Photo Matcher | YK Photo Resize</title>
+  <meta name="description" content="Match candidate user-list CSV with bulk photo folders and export matched ZIP packages in-browser." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://ykphotoresize.in/photo-matcher" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/pwa-icon-192.png" />
+
+  <style>
+    @layer base {
+      html, body { 
+        margin: 0; 
+        padding: 0; 
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.22); }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#094cb2",
+            "inverse-surface": "#303031",
+            "surface-container": "#efedee",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            outline: "#737784",
+            secondary: "#5a5f63",
+            "on-tertiary-container": "#4a3f00",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#00419d",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed": "#211b00",
+            "primary-container": "#3366cc",
+            "on-secondary-fixed-variant": "#42474b",
+            "surface-container-high": "#e9e8e9",
+            "on-tertiary-fixed-variant": "#524600",
+            tertiary: "#6d5e00",
+            "on-error": "#ffffff",
+            "on-secondary-container": "#606569",
+            "outline-variant": "#c3c6d5",
+            "on-primary-fixed": "#001946",
+            "surface-container-highest": "#e3e2e3",
+            background: "#faf9fa",
+            "on-primary-container": "#e7ebff",
+            "primary-fixed": "#d9e2ff",
+            "on-background": "#1b1c1d",
+            "surface-tint": "#2259bf",
+            "surface-container-low": "#f5f3f4",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e3e2e3",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#c2c7cc",
+            "tertiary-fixed-dim": "#dcc661",
+            "tertiary-fixed": "#f9e37a",
+            "surface-dim": "#dbdadb",
+            "tertiary-container": "#bfab49",
+            surface: "#faf9fa",
+            "inverse-on-surface": "#f2f0f1",
+            "on-secondary-fixed": "#171c20",
+            "inverse-primary": "#b1c5ff",
+            "secondary-fixed": "#dfe3e8",
+            "secondary-container": "#dfe3e8",
+            error: "#ba1a1a",
+            "surface-bright": "#faf9fa",
+            "on-surface-variant": "#434653",
+            "on-surface": "#1b1c1d",
+            "primary-fixed-dim": "#b1c5ff"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            full: "0.75rem"
+          },
+          fontFamily: {
+            headline: ["Noto Serif", "serif"],
+            display: ["Noto Serif", "serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Public Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style id="yk-auth-guard">
+    body > header, body > main, body > footer { display: none !important; }
+  </style>
+  <script src="./auth-client.js?v=20261027b"></script>
+  <script>
+    // Login Required: Authenticate to enter photo matcher
+    window.authClient.protectRoute({ requireAuth: true });
+  </script>
+</head>
+<body class="bg-background font-body text-on-surface antialiased">
+
+  <!-- Authentication Gating Loading Screen (State 1) -->
+  <div id="authLoadingScreen" class="fixed inset-0 z-[99999] bg-background flex flex-col items-center justify-center gap-4 transition-opacity duration-200">
+    <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-on-primary shadow-lg animate-pulse">
+      <span class="material-symbols-outlined text-2xl">lock</span>
+    </div>
+    <div class="flex items-center gap-2 text-on-surface font-headline font-semibold text-base">
+      <span>Checking Authentication</span>
+      <span class="inline-flex gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.2s]"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.4s]"></span>
+      </span>
+    </div>
+    <p class="text-xs font-label text-on-surface-variant">Verifying access credentials...</p>
+  </div>
+  
+  <!-- Alexandria Top Navigation -->
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-12">
+        <a href="/" class="text-2xl font-headline font-bold text-primary tracking-tight no-underline">
+          YK<span class="text-on-surface">.Resize</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-10">
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/">Home</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/workspace">Workstation</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline flex items-center gap-1.5" href="/bulk-resizer">
+            <span>Bulk Resizer 2.0</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono font-bold bg-primary/10 text-primary">NEW</span>
+          </a>
+          <a class="transition-colors duration-200 text-primary font-medium no-underline" href="/photo-matcher">Photo Matcher</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/features">Features</a>
+          <a class="text-[15px] font-label text-on-surface-variant hover:text-primary transition-colors duration-200 no-underline" href="/faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="navAuthShell" class="flex items-center gap-3">
+          <a href="/login" class="text-xs font-label uppercase tracking-wider text-on-surface-variant hover:text-primary transition-colors no-underline">Login</a>
+          <a href="/signup" class="bg-primary text-on-primary font-label px-4 py-2 rounded-full text-xs font-medium no-underline hover:bg-primary-container transition-all">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-20">
+    <div class="flex flex-col w-full px-6 lg:px-12 py-12 max-w-7xl mx-auto">
+      
+      <!-- Top Header & Metrics Ribbon -->
+      <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+            <span class="font-label text-xs uppercase tracking-[0.2em] text-primary font-semibold">Active Pairing Session</span>
+          </div>
+          <h1 class="text-4xl lg:text-5xl font-headline font-bold text-on-surface tracking-tight">Bulk Photo Matcher</h1>
+          <p class="text-on-surface-variant font-body text-base max-w-2xl mt-2 leading-relaxed">
+            Reconcile student/applicant user-list CSV records against photos folders. Download organized ZIP packages with discrepancy audits.
+          </p>
+        </div>
+        <button id="matcherResetButton" class="text-xs font-label uppercase text-red-600 hover:text-red-700 px-4 py-2 rounded-lg hover:bg-red-50 transition-colors" type="button">
+          Reset Session
+        </button>
+      </div>
+
+      <!-- Live Metrics Ribbon -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/30 shadow-xs">
+          <span class="font-label text-[11px] uppercase tracking-wider text-outline">CSV Rows</span>
+          <strong id="matcherRowsCount" class="block font-headline text-3xl font-bold text-on-surface mt-1">0</strong>
+        </div>
+        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/30 shadow-xs">
+          <span class="font-label text-[11px] uppercase tracking-wider text-outline">Photos In Folder</span>
+          <strong id="matcherPhotosCount" class="block font-headline text-3xl font-bold text-primary mt-1">0</strong>
+        </div>
+        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/30 shadow-xs">
+          <span class="font-label text-[11px] uppercase tracking-wider text-outline">Matched Rows</span>
+          <strong id="matcherMatchedCount" class="block font-headline text-3xl font-bold text-emerald-600 mt-1">0</strong>
+        </div>
+        <div class="bg-surface-container-lowest p-5 rounded-2xl border border-outline-variant/30 shadow-xs">
+          <span class="font-label text-[11px] uppercase tracking-wider text-outline">Issues / Missing</span>
+          <strong id="matcherIssuesCount" class="block font-headline text-3xl font-bold text-red-600 mt-1">0</strong>
+        </div>
+      </div>
+
+      <!-- Main Layout: Form Config (Left 5 cols) + Reconciliation Results (Right 7 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Upload & Pairing Parameters -->
+        <section class="lg:col-span-5 bg-surface-container-lowest rounded-2xl p-8 shadow-xl shadow-outline/5 border border-outline-variant/30 flex flex-col gap-6">
+          <div class="border-b border-surface-container pb-4">
+            <h2 class="text-xl font-headline font-bold text-on-surface">Pairing Configuration</h2>
+            <p class="text-xs font-body text-on-surface-variant mt-1">Specify source data files and column matching logic.</p>
+          </div>
+
+          <form id="matcherForm" class="flex flex-col gap-5" novalidate>
+            
+            <!-- File Inputs -->
+            <div class="flex flex-col gap-4">
+              <label class="flex flex-col gap-1.5 cursor-pointer">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">1. Upload User List (CSV)</span>
+                <input id="csvInput" type="file" accept=".csv,text/csv" required class="w-full bg-surface-container-low text-on-surface text-xs py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none" />
+              </label>
+
+              <label class="flex flex-col gap-1.5 cursor-pointer">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">2. Upload Photos Folder</span>
+                <input
+                  id="photosInput"
+                  type="file"
+                  multiple
+                  webkitdirectory
+                  directory
+                  accept="image/jpeg,image/png,image/webp,image/jpg,.jpg,.jpeg,.png,.webp"
+                  required
+                  class="w-full bg-surface-container-low text-on-surface text-xs py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none"
+                />
+              </label>
+            </div>
+
+            <!-- Column Indexes -->
+            <div class="grid grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Match Column #</span>
+                <input id="matchColumnInput" type="number" min="1" value="1" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none text-right" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Rename Column #</span>
+                <input id="outputNameColumnInput" type="number" min="1" placeholder="Optional" class="w-full bg-surface-container-low text-on-surface font-mono text-sm py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none text-right" />
+              </label>
+            </div>
+
+            <!-- Formats & ZIP Name -->
+            <div class="grid grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Accepted Formats</span>
+                <input id="extensionsInput" type="text" value="jpg,jpeg,png,webp" class="w-full bg-surface-container-low text-on-surface font-mono text-xs py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none" />
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-xs uppercase tracking-wider text-outline">Output ZIP Name</span>
+                <input id="outputNameInput" type="text" value="matched_photos" class="w-full bg-surface-container-low text-on-surface font-mono text-xs py-2 px-3 rounded-lg border border-outline-variant/30 focus:border-primary outline-none" />
+              </label>
+            </div>
+
+            <!-- Checkbox Rules -->
+            <div class="space-y-2.5 pt-3 border-t border-surface-container text-xs font-body text-on-surface-variant">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="examUploadInput" type="checkbox" checked class="accent-primary w-3.5 h-3.5 rounded-sm" />
+                <span>Exam upload ZIP: convert all matched photos to JPG</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="hasHeaderInput" type="checkbox" class="accent-primary w-3.5 h-3.5 rounded-sm" />
+                <span>CSV has header row (skip row 1)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="fallbackContainsInput" type="checkbox" checked class="accent-primary w-3.5 h-3.5 rounded-sm" />
+                <span>Allow partial-name fallback matching</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="keepOriginalNamesInput" type="checkbox" class="accent-primary w-3.5 h-3.5 rounded-sm" />
+                <span>Keep original photo filenames</span>
+              </label>
+            </div>
+
+            <!-- Action Triggers -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button id="matchButton" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary font-headline font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer" type="submit">
+                <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+                Create Matched ZIP
+              </button>
+              <button id="downloadReportButton" class="py-3.5 px-5 rounded-xl bg-surface-container-high text-primary font-label text-xs uppercase tracking-wider hover:bg-surface-dim transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer flex items-center justify-center gap-1.5" type="button" disabled>
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                Export Report
+              </button>
+            </div>
+
+          </form>
+
+          <div id="matcherMessageBar" class="hidden p-4 rounded-xl text-xs font-mono bg-primary/10 border border-primary/20 text-primary" role="status" aria-live="polite"></div>
+        </section>
+
+        <!-- Right: Results Matrix -->
+        <section class="lg:col-span-7 bg-surface-container-lowest rounded-2xl p-8 shadow-sm border border-outline-variant/30 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-surface-container pb-4">
+            <div>
+              <h2 class="text-xl font-headline font-bold text-on-surface">Matching Results Matrix</h2>
+              <p class="text-xs font-body text-on-surface-variant">Live visual record of matched images and discrepancies.</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-surface-container">
+            <table class="w-full text-left text-xs border-collapse font-mono">
+              <thead>
+                <tr class="bg-surface-container-low text-outline font-label uppercase tracking-wider text-[11px] border-b border-surface-container">
+                  <th class="p-3">Row</th>
+                  <th class="p-3">CSV Key</th>
+                  <th class="p-3">Matched File</th>
+                  <th class="p-3">Output Name</th>
+                  <th class="p-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="matcherResultsBody" class="divide-y divide-surface-container bg-surface-container-lowest">
+                <tr class="empty-row text-center text-on-surface-variant py-12">
+                  <td colspan="5" class="p-12 text-center text-on-surface-variant italic">
+                    Upload your CSV and photo folder to generate the live reconciliation matrix.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Editorial Footer -->
+  <footer class="w-full bg-surface-container-low py-16 mt-20 border-t border-outline-variant/20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="flex flex-col md:flex-row justify-between items-start gap-12">
+        <div class="max-w-xs">
+          <div class="text-xl font-headline font-bold text-primary mb-4">YK Photo Resize</div>
+          <p class="text-on-surface-variant text-sm leading-relaxed">The digital curator for the modern visual scholar. Precision batch image processing.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Tools</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/workspace">Workstation</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/bulk-resizer">Bulk Resizer 2.0</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/photo-matcher">Photo Matcher</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/features">Features</a>
+          </div>
+          <div class="flex flex-col gap-3">
+            <span class="font-label text-[12px] uppercase tracking-widest text-outline mb-2">Legal & About</span>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/about-us">About Us</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/privacy-policy">Privacy Policy</a>
+            <a class="text-sm text-on-surface-variant hover:text-primary no-underline" href="/faq">FAQ</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-outline/10 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center text-[12px] font-label text-outline uppercase tracking-wider gap-4">
+        <span>© 2026 YK Photo Resize. All Rights Reserved.</span>
+        <span>Developer: Yash Khade • yashkhade969@gmail.com</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.min.js"></script>
+  
+  <script src="./photo-matcher.js?v=20261027b"></script>
+  <script src="./assets/site-controls-client.js?v=20261027b"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: yk-photo-resize-backend
+    runtime: docker
+    plan: starter
+    autoDeploy: false
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 4000
+      - key: HOST
+        value: 0.0.0.0
+      - key: STORAGE_DIR
+        value: ./storage

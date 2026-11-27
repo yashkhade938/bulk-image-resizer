@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Check Email | YK Photo Resize Admin</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00e5ff",
+            "background": "#0d1516",
+            "surface": "#0d1516",
+            "surface-container-low": "#151d1e",
+            "surface-container-lowest": "#080f11",
+            "on-surface": "#dce4e5",
+            "on-surface-variant": "#bac9cc",
+            "outline": "#849396",
+            "outline-variant": "#3b494c"
+          },
+          fontFamily: {
+            "body-md": ["Geist", "sans-serif"],
+            "mono-sm": ["Geist Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background font-body-md text-on-surface min-h-screen">
+  <main class="min-h-screen flex flex-col md:flex-row">
+    
+    <!-- Left Hero Section -->
+    <section class="hidden md:flex md:w-1/2 lg:w-3/5 bg-surface-container-lowest relative overflow-hidden flex-col justify-between p-10 border-r border-outline-variant/30">
+      <div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-50"></div>
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-black font-extrabold text-lg shadow-lg shadow-primary/20">YK</div>
+        <span class="font-bold text-xl text-on-surface tracking-tight uppercase">YK Photo Resize</span>
+      </div>
+      <div class="relative z-10 max-w-md my-auto">
+        <span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-mono uppercase tracking-wider border border-primary/20 inline-block mb-4">Email Sent</span>
+        <h1 class="text-4xl font-bold text-primary mb-4 leading-tight">Check Your Inbox</h1>
+        <p class="text-on-surface-variant text-lg">We've sent a password reset link to your email address. Open your inbox and click the reset button to set a new password.</p>
+      </div>
+      <div class="relative z-10 flex items-center gap-2 text-xs font-mono text-outline-variant">
+        <span class="material-symbols-outlined text-[18px] text-primary">mark_email_read</span>
+        <span>Password Reset Email Sent</span>
+      </div>
+    </section>
+
+    <!-- Right Card Section -->
+    <section class="flex-1 flex flex-col bg-surface p-6 md:p-12 justify-center">
+      <div class="w-full max-w-md mx-auto text-center">
+        <div class="relative">
+          <div class="absolute -inset-1 bg-primary/10 blur-xl rounded-[20px] pointer-events-none"></div>
+          <div class="relative bg-surface-container-low border border-outline-variant rounded-[20px] p-8 shadow-2xl flex flex-col items-center">
+            
+            <div class="w-20 h-20 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center mb-6 text-primary shadow-[0_0_30px_rgba(0,229,255,0.2)]">
+              <span class="material-symbols-outlined text-4xl">mark_email_read</span>
+            </div>
+
+            <h2 class="text-2xl font-bold text-on-surface mb-2">Check your email</h2>
+            <p class="text-sm text-on-surface-variant mb-6">We've sent a password reset link to your email address.</p>
+
+            <div class="bg-background border border-outline-variant rounded-full py-2 px-4 mb-6 flex items-center gap-2">
+              <span class="material-symbols-outlined text-outline text-lg">account_circle</span>
+              <span id="maskedEmailDisplay" class="font-mono text-xs text-on-surface">admin@ykphotoresize.in</span>
+            </div>
+
+            <div id="resendStatus" class="hidden text-xs text-center font-mono py-2 mb-3"></div>
+
+            <div class="flex flex-col w-full gap-3">
+              <a class="w-full h-12 bg-primary text-black font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 transition-all hover:shadow-[0_0_20px_rgba(0,229,255,0.25)]" href="mailto:">
+                <span>Open Email App</span>
+                <span class="material-symbols-outlined text-lg">open_in_new</span>
+              </a>
+
+              <button id="resendBtn" class="w-full h-10 border border-outline-variant hover:bg-white/5 text-on-surface-variant font-mono text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                <span id="resendBtnText">Resend Email (<span id="cooldown">45</span>s)</span>
+              </button>
+
+              <a class="w-full h-12 border border-outline-variant hover:bg-white/5 text-on-surface font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 transition-all mt-1" href="/admin">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+                <span>Back to Sign In</span>
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Gate: only allow access if forgot-password confirmed a successful email send
+    // yk_reset_sent is set exclusively by forgot-password.html on HTTP 200 from the API
+    if (sessionStorage.getItem('yk_reset_sent') !== 'true') {
+      window.location.replace('/admin/forgot-password');
+    }
+    // Clear the gate flag immediately so page cannot be refreshed back to here
+    sessionStorage.removeItem('yk_reset_sent');
+    // Ensure no reset tokens are stored or exposed in client session
+    sessionStorage.removeItem('yk_reset_token');
+
+    function maskEmail(email) {
+      if (!email || !email.includes('@')) return 'admin@ykphotoresize.in';
+      const [user, domain] = email.split('@');
+      if (user.length <= 2) {
+        return `${user}••••@${domain}`;
+      }
+      const firstTwo = user.slice(0, 2);
+      const lastOne = user.slice(-1);
+      const dots = '•'.repeat(Math.max(4, user.length - 3));
+      return `${firstTwo}${dots}${lastOne}@${domain}`;
+    }
+
+    const rawEmail = sessionStorage.getItem('yk_reset_email') || 'admin@ykphotoresize.in';
+    document.getElementById('maskedEmailDisplay').textContent = maskEmail(rawEmail);
+
+    let cooldownTime = 45;
+    const resendBtn = document.getElementById('resendBtn');
+    const resendBtnText = document.getElementById('resendBtnText');
+    const cooldownSpan = document.getElementById('cooldown');
+    const resendStatus = document.getElementById('resendStatus');
+
+    resendBtn.disabled = true;
+
+    const timer = setInterval(() => {
+      cooldownTime--;
+      if (cooldownSpan) cooldownSpan.textContent = cooldownTime;
+      if (cooldownTime <= 0) {
+        clearInterval(timer);
+        resendBtn.disabled = false;
+        resendBtnText.textContent = "Resend Email";
+      }
+    }, 1000);
+
+    resendBtn.addEventListener('click', async () => {
+      resendBtn.disabled = true;
+      resendStatus.textContent = "Requesting new password reset link...";
+      resendStatus.className = "text-xs text-center font-mono py-2 mb-3 text-emerald-400";
+      resendStatus.classList.remove('hidden');
+
+      try {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: rawEmail })
+        });
+        const data = await res.json();
+
+        if (res.status === 200 && data.status === 'ok') {
+          resendStatus.textContent = "✓ New password reset link sent to your inbox.";
+          resendStatus.className = "text-xs text-center font-mono py-2 mb-3 text-emerald-400";
+          cooldownTime = 45;
+          resendBtnText.innerHTML = `Resend Email (<span id="cooldown">45</span>s)`;
+          const newTimer = setInterval(() => {
+            cooldownTime--;
+            const cd = document.getElementById('cooldown');
+            if (cd) cd.textContent = cooldownTime;
+            if (cooldownTime <= 0) {
+              clearInterval(newTimer);
+              resendBtn.disabled = false;
+              resendBtnText.textContent = "Resend Email";
+            }
+          }, 1000);
+        } else if (res.status === 502 || data.error === 'delivery_failed') {
+          resendStatus.textContent = "Couldn't send the email. Please try again.";
+          resendStatus.className = "text-xs text-center font-mono py-2 mb-3 text-red-400";
+          resendBtn.disabled = false;
+          resendBtnText.textContent = "Resend Email";
+        } else {
+          resendStatus.textContent = "Unable to resend. Please request a new reset link.";
+          resendStatus.className = "text-xs text-center font-mono py-2 mb-3 text-red-400";
+          resendBtn.disabled = false;
+          resendBtnText.textContent = "Resend Email";
+        }
+      } catch (err) {
+        resendStatus.textContent = "Network error. Please try again.";
+        resendStatus.className = "text-xs text-center font-mono py-2 mb-3 text-red-400";
+        resendBtn.disabled = false;
+        resendBtnText.textContent = "Resend Email";
+      }
+    });
+  </script>
+</body>
+</html>
