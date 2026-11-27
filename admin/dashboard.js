@@ -2931,5 +2931,55 @@ document.getElementById("testAiErrorBtn")?.addEventListener("click", async () =>
   await loadAiAgentStatus();
 });
 
+let aiManagerResponseId = null;
+
+async function runAiManagerCommand(commandText) {
+  const input = document.getElementById("aiManagerCommandInput");
+  const replyBox = document.getElementById("aiManagerReplyBox");
+  const sendBtn = document.getElementById("aiManagerSendBtn");
+  const cmd = String(commandText || input?.value || "").trim();
+  if (!cmd || !replyBox) return;
+
+  replyBox.classList.remove("hidden");
+  replyBox.textContent = "AI Website Manager is running tools...";
+  if (sendBtn) sendBtn.disabled = true;
+
+  try {
+    const res = await authFetch(`${API_BASE}/admin/ai-agent/command`, {
+      method: "POST",
+      body: JSON.stringify({ command: cmd, previousResponseId: aiManagerResponseId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Command failed.");
+
+    if (data.responseId) aiManagerResponseId = data.responseId;
+    const toolsText = Array.isArray(data.toolsExecuted) && data.toolsExecuted.length
+      ? `[Tools: ${data.toolsExecuted.join(", ")} • Mode: ${data.mode}]\n`
+      : "";
+    replyBox.textContent = `${toolsText}${data.reply || "Done."}`;
+    if (input && !commandText) input.value = "";
+  } catch (err) {
+    replyBox.textContent = `Error: ${err.message}`;
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+
+document.getElementById("aiManagerSendBtn")?.addEventListener("click", () => runAiManagerCommand());
+document.getElementById("aiManagerCommandInput")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runAiManagerCommand();
+  }
+});
+document.querySelectorAll(".ai-quick-cmd").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const cmd = btn.getAttribute("data-cmd");
+    const input = document.getElementById("aiManagerCommandInput");
+    if (input) input.value = cmd || "";
+    runAiManagerCommand(cmd);
+  });
+});
+
 setTimeout(loadAiAgentStatus, 1200);
 

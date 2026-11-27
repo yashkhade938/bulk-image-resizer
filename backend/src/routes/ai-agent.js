@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
 import {
   clearAiActivityLog,
   getAdminEscalations,
@@ -8,6 +8,7 @@ import {
   solveBulkResizerError,
   updateAiAgentConfig,
 } from "../services/ai-error-agent.js";
+import { runWebsiteManagerAgent } from "../services/website-manager-agent.js";
 
 const router = Router();
 
@@ -65,6 +66,25 @@ router.post("/admin/ai-agent/config", requireAuth, (req, res) => {
 router.post("/admin/ai-agent/clear", requireAuth, (_req, res) => {
   clearAiActivityLog();
   res.json({ ok: true });
+});
+
+router.post("/admin/ai-agent/command", requireAuth, requireRole(["super_admin", "admin"]), async (req, res, next) => {
+  try {
+    const command = String(req.body?.command || "").trim();
+    const previousResponseId = req.body?.previousResponseId ? String(req.body.previousResponseId) : undefined;
+    if (!command) {
+      return res.status(400).json({ error: "command is required." });
+    }
+
+    const result = await runWebsiteManagerAgent({
+      command,
+      previousResponseId,
+      adminUser: req.user,
+    });
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;

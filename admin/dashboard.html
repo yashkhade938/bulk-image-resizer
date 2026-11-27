@@ -450,6 +450,23 @@
             <button id="testAiErrorBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-bold transition-all">Test AI Self-Healing</button>
           </div>
 
+          <div class="pt-2 border-t border-outline-variant/40 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="text-xs font-mono uppercase tracking-wider text-emerald-300">Website Manager AI Assistant</h4>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="ai-quick-cmd px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-[11px] font-mono text-on-surface border border-outline-variant" data-cmd="Give me a full website overview">Overview</button>
+                <button type="button" class="ai-quick-cmd px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-[11px] font-mono text-on-surface border border-outline-variant" data-cmd="List website users">Users</button>
+                <button type="button" class="ai-quick-cmd px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-[11px] font-mono text-on-surface border border-outline-variant" data-cmd="Reconcile stale bulk resizer jobs">Reconcile Jobs</button>
+                <button type="button" class="ai-quick-cmd px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-[11px] font-mono text-on-surface border border-outline-variant" data-cmd="Show recent audit logs">Audit Logs</button>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="aiManagerCommandInput" type="text" placeholder="Ask AI to manage users, site controls, bulk resizer jobs, or audit logs..." class="flex-1 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant text-xs font-mono text-on-surface" />
+              <button id="aiManagerSendBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs font-mono transition-all">Ask AI Manager</button>
+            </div>
+            <div id="aiManagerReplyBox" class="hidden p-3.5 rounded-xl bg-surface-container-low border border-emerald-500/30 text-xs font-mono text-on-surface whitespace-pre-wrap"></div>
+          </div>
+
           <div>
             <h4 class="text-xs font-mono uppercase tracking-wider text-outline mb-2">Recent AI Diagnoses &amp; Auto-Fixes</h4>
             <div id="aiActivityList" class="space-y-2 max-h-56 overflow-y-auto text-xs font-mono text-on-surface-variant">
