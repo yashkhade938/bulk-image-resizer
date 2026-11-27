@@ -23,7 +23,6 @@ import jobsRouter from "./routes/jobs.js";
 import authRouter from "./routes/auth.js";
 import adminRouter from "./routes/admin.js";
 import bulkResizerRouter from "./routes/bulk-resizer.js";
-import aiAgentRouter from "./routes/ai-agent.js";
 import { ensureDir } from "./utils/fs.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -71,13 +70,11 @@ app.use("/api", jobsRouter);
 app.use("/api", authRouter);
 app.use("/api", adminRouter);
 app.use("/api", bulkResizerRouter);
-app.use("/api", aiAgentRouter);
 
 app.use("/", jobsRouter);
 app.use("/", authRouter);
 app.use("/", adminRouter);
 app.use("/", bulkResizerRouter);
-app.use("/", aiAgentRouter);
 
 // Static file serving with clean URLs (.html extension resolution)
 app.use(express.static(rootDir, { extensions: ["html", "htm"] }));

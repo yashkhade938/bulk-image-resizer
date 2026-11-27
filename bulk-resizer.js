@@ -379,44 +379,9 @@
         state.overall.completedZips++;
       } catch (err) {
         console.error(`Failed processing ${zipItem.name}:`, err);
-        let recovered = false;
-
-        if (window.YKBulkResizerAI && typeof window.YKBulkResizerAI.solveError === "function") {
-          setAiStatus(`AI diagnosing & fixing "${zipItem.name}"...`, "working");
-          const resolution = await window.YKBulkResizerAI.solveError({
-            errorMessage: err.message || "Processing error occurred.",
-            statusCode: err.status || 0,
-            fileInfo: { name: zipItem.name, size: zipItem.size, imageFilesCount: zipItem.imageFilesCount },
-            settings: state.settings,
-            route: window.location.pathname,
-          });
-
-          if (resolution?.autoFix?.updatedSettings?.retry) {
-            Object.assign(state.settings, resolution.autoFix.updatedSettings);
-            try {
-              await processSingleZip(zipItem);
-              zipItem.status = "Completed";
-              zipItem.aiRecoveredNote = resolution.message || "Auto-resolved by AI agent.";
-              setAiStatus(`AI Auto-Fixed "${zipItem.name}": ${zipItem.aiRecoveredNote}`, "fixed");
-              state.overall.completedZips++;
-              recovered = true;
-            } catch (retryErr) {
-              err = retryErr;
-              setAiStatus(`AI retry failed for "${zipItem.name}": ${err.message || "Error"}`, "error");
-            }
-          } else if (resolution?.message) {
-            zipItem.aiRecoveredNote = resolution.message;
-            setAiStatus(`AI Diagnosis: ${resolution.message}`, "error");
-          }
-        }
-
-        if (!recovered) {
-          zipItem.status = "Failed";
-          zipItem.error = zipItem.aiRecoveredNote
-            ? `${err.message || "Processing error occurred."} (${zipItem.aiRecoveredNote})`
-            : (err.message || "Processing error occurred.");
-          state.overall.failedZips++;
-        }
+        zipItem.status = "Failed";
+        zipItem.error = err.message || "Processing error occurred.";
+        state.overall.failedZips++;
       }
 
       renderZipCards();
@@ -755,19 +720,6 @@
     updateQualityVisibility();
   }
 
-  function setAiStatus(text, tone = "idle") {
-    const bar = document.getElementById("aiAgentStatusBar");
-    const label = document.getElementById("aiAgentStatusText");
-    if (!bar || !label) return;
-    label.textContent = text;
-    bar.className =
-      tone === "working"
-        ? "flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs font-mono text-amber-700"
-        : tone === "error"
-          ? "flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs font-mono text-red-700"
-          : "flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-mono text-emerald-700";
-  }
-
   function renderZipCards() {
     if (!els.zipCardsGrid) return;
     els.zipCardsGrid.innerHTML = "";
@@ -794,7 +746,6 @@
             <span>•</span>
             <span>${formatBytes(zipItem.size)}</span>
           </div>
-          ${zipItem.aiRecoveredNote ? `<p class="text-xs text-emerald-700 font-body mt-2">AI Auto-Fixed: ${escapeHtml(zipItem.aiRecoveredNote)}</p>` : ""}
           ${zipItem.error ? `<p class="text-xs text-red-600 font-body mt-2">${escapeHtml(zipItem.error)}</p>` : ""}
         </div>
         <div class="mt-4 pt-3 border-t border-outline-variant/20 flex items-center justify-between">
