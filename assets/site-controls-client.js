@@ -72,10 +72,10 @@
         }
       }
 
-      // If on workspace or photo-matcher, lock processing controls
-      const dropZone = document.getElementById("dropZone");
-      const downloadZipBtn = document.getElementById("downloadZipButton");
-      const fileInput = document.getElementById("fileInput");
+      // If on workspace, photo-matcher, or bulk-resizer, lock processing controls
+      const dropZone = document.getElementById("dropZone") || document.getElementById("bulkDropzone");
+      const downloadZipBtn = document.getElementById("downloadZipButton") || document.getElementById("startBulkProcessBtn");
+      const fileInput = document.getElementById("fileInput") || document.getElementById("bulkZipFileInput");
       const zipInput = document.getElementById("zipInput");
       const folderInput = document.getElementById("folderInput");
 
@@ -99,12 +99,13 @@
       const overlay = document.getElementById("yk-maintenance-overlay");
       if (overlay) overlay.remove();
 
-      const downloadZipBtn = document.getElementById("downloadZipButton");
-      const fileInput = document.getElementById("fileInput");
+      const downloadZipBtn = document.getElementById("downloadZipButton") || document.getElementById("startBulkProcessBtn");
+      const fileInput = document.getElementById("fileInput") || document.getElementById("bulkZipFileInput");
       const zipInput = document.getElementById("zipInput");
       const folderInput = document.getElementById("folderInput");
 
       if (downloadZipBtn) {
+        downloadZipBtn.disabled = false;
         downloadZipBtn.removeAttribute("title");
       }
       if (fileInput) fileInput.disabled = false;
@@ -115,15 +116,17 @@
 
   function applyUploadsEnabled(uploadsEnabled) {
     let uploadWarning = document.getElementById("yk-uploads-disabled-overlay");
-    const fileInput = document.getElementById("fileInput");
+    const fileInput = document.getElementById("fileInput") || document.getElementById("bulkZipFileInput");
     const zipInput = document.getElementById("zipInput");
     const folderInput = document.getElementById("folderInput");
-    const dropZone = document.getElementById("dropZone");
+    const dropZone = document.getElementById("dropZone") || document.getElementById("bulkDropzone");
+    const bulkStartBtn = document.getElementById("startBulkProcessBtn");
 
     if (!uploadsEnabled) {
       if (fileInput) fileInput.disabled = true;
       if (zipInput) zipInput.disabled = true;
       if (folderInput) folderInput.disabled = true;
+      if (bulkStartBtn) bulkStartBtn.disabled = true;
 
       if (dropZone && !uploadWarning) {
         uploadWarning = document.createElement("div");
@@ -371,6 +374,44 @@
     }
   });
 
+  if ("BroadcastChannel" in window) {
+    const channel = new BroadcastChannel("yk_admin_channel");
+    channel.onmessage = (event) => {
+      if (event.data?.type === "SITE_CONTENT_REFRESH" || event.data?.type === "SITE_CONTROLS_REFRESH") {
+        fetchAndApplyControls();
+      }
+    };
+  }
+
+  // Lightweight telemetry heartbeat so Admin Panel reflects live page activity
+  function sendTelemetryHeartbeat() {
+    try {
+      fetch("/api/telemetry/heartbeat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ page: window.location.pathname }),
+      }).catch(() => {});
+    } catch (_err) {}
+  }
+
+  // Seamless Admin Panel quick-jump pill (only visible when an admin session exists locally)
+  function renderAdminQuickLink() {
+    if (window.location.pathname.startsWith("/admin")) return;
+    const hasAdminSession = Boolean(
+      sessionStorage.getItem("yk_session_id") || localStorage.getItem("yk_session_id")
+    );
+    if (!hasAdminSession || document.getElementById("yk-admin-quick-pill")) return;
+
+    const link = document.createElement("a");
+    link.id = "yk-admin-quick-pill";
+    link.href = "/admin/dashboard";
+    link.textContent = "Admin Panel →";
+    link.style.cssText =
+      "position:fixed;right:18px;bottom:18px;z-index:9998;padding:9px 14px;border-radius:999px;background:#0f172a;color:#38bdf8;border:1px solid rgba(56,189,248,0.4);font:600 12px/1 system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 25px rgba(2,6,23,0.28);";
+    document.body.appendChild(link);
+  }
+
   // Also sync when user focuses back on the tab
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
@@ -380,14 +421,20 @@
 
   // Periodic poll every 10 seconds to ensure fresh state
   setInterval(fetchAndApplyControls, 10000);
+  setInterval(sendTelemetryHeartbeat, 30000);
 
   // Global manual refresh trigger
   window.refreshSiteControls = fetchAndApplyControls;
 
   // Initial load
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", fetchAndApplyControls);
-  } else {
+  const boot = () => {
     fetchAndApplyControls();
+    sendTelemetryHeartbeat();
+    renderAdminQuickLink();
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
